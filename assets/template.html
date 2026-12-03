@@ -17,8 +17,9 @@
 html,body{height:100%;background:#000;color:var(--white);font-family:var(--display);overflow:hidden;-webkit-tap-highlight-color:transparent}
 body{display:grid;place-items:center}
 #backdrop{position:fixed;inset:-10%;filter:blur(90px) saturate(1.3);opacity:.5;transition:background .8s ease}
-.stage{position:relative;height:min(calc(100dvh - 28px),940px);aspect-ratio:9/16;max-width:100vw;container-type:size;border-radius:20px;overflow:clip;box-shadow:0 30px 120px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none;touch-action:manipulation}
-@media (max-width:640px),(max-height:520px){.stage{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0}}
+.stage{position:relative;height:min(calc(100vh - 28px),940px);height:min(calc(100dvh - 28px),940px);aspect-ratio:9/16;max-width:100vw;container-type:size;border-radius:20px;overflow:clip;box-shadow:0 30px 120px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+/* Phones and in-app file viewers: pin the stage to the whole window. inset avoids vh/dvh, which some viewers get wrong. */
+@media (max-width:640px),(max-height:520px){.stage{position:fixed;inset:0;width:auto;height:auto;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none}#backdrop{display:none}}
 .grain{position:absolute;inset:0;pointer-events:none;z-index:40;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .bars{position:absolute;top:2.6cqw;left:3cqw;right:3cqw;display:flex;gap:1cqw;z-index:50}
 .bar{flex:1;height:.8cqw;min-height:3px;border-radius:9px;background:rgba(127,127,127,.4);overflow:hidden}
@@ -813,7 +814,7 @@ function show(i) {
   cur = i; const s = S[cur], p = P[s.theme];
   void s.el.offsetWidth; s.el.classList.add('active'); t0 = performance.now();
   S.forEach((x, k) => x.bar.style.width = k < cur ? '100%' : '0');
-  stage.style.color = p.fg; stage.style.setProperty('--bgc', p.bg);
+  stage.style.color = p.fg; document.body.style.background = s.bg || p.bg; stage.style.setProperty('--bgc', p.bg);
   $('#backdrop').style.background = `radial-gradient(circle at 30% 30%, ${s.bg || p.bg}, transparent 60%), radial-gradient(circle at 70% 80%, ${p.ac}, transparent 55%)`;
   s.el.querySelectorAll('[data-count]').forEach(countUp);
   Music.setEnergy(s.energy);
@@ -918,7 +919,8 @@ const Card = (() => {
         const ly = y + 70 + i * 64;
         x.fillStyle = th.fg; M(700, 32); x.fillText(l.name, 80, ly);
         x.fillStyle = th.sub; x.fillText('|', 330, ly);
-        const n = Math.max(1, Math.round(l.share * 40)), plus = Math.ceil(n * .8);
+        // scale the bar to the room between the | and the percentage, so 95% never runs off the card
+        const room = Math.floor((900 - 360) / cw), n = Math.max(1, Math.round(l.share * room)), plus = Math.ceil(n * .8);
         x.fillStyle = th.add; x.fillText('+'.repeat(plus), 360, ly);
         x.fillStyle = th.del; x.fillText('-'.repeat(n - plus), 360 + plus * cw, ly);
         x.fillStyle = th.sub; x.textAlign = 'right'; x.fillText(`${Math.round(l.share * 100)}%`, 1000, ly); x.textAlign = 'left';
