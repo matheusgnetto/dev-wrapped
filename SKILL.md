@@ -52,7 +52,7 @@ Each source is optional. Slides without data are skipped.
 
 ## What's in the story
 
-Cover (a git graph that draws itself), intro, a guess-the-number quiz, tasks closed (tasks vs sub-tasks), month by month (tasks as bars, commits as a line), bug hunt, top labels, git totals, a teaser and reveal of the top repo with the rest of the lineup, commit types, languages, the biggest day, the commit clock (night and weekend share), cycle time and the longest task, the biggest parent task and boards, hours with Claude Code, tracker × git × Claude cross metrics (merged PRs with `--github`), patch notes (six little counts with a quip each), a personality teaser, the dev personality (8 types, a four-letter code, trait meters and a runner-up) and the release notes card (contribution heatmap, changelog lines, four color themes, save, share, replay).
+Cover (a git graph that draws itself), intro, a guess-the-number quiz, tasks closed (tasks vs sub-tasks), month by month (tasks as bars, commits as a line), bug hunt, top labels, git totals, a teaser and reveal of the top repo with the rest of the lineup, commit types, languages, the biggest day, the commit clock (night and weekend share), cycle time and the longest task, the biggest parent task and boards, hours with Claude Code, tracker × git × Claude cross metrics (merged PRs with `--github`), patch notes (six little counts with a quip each), a personality teaser, the dev personality (8 types, a four-letter code, trait meters and a runner-up) and the release notes card (a `git diff --stat` of the year with diff-stat language bars and a contribution heatmap; four color themes, save, share, replay).
 
 ## Privacy
 
