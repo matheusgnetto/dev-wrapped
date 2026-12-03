@@ -1,45 +1,122 @@
 # Dev Wrapped
 
-A Claude Code skill that turns your year of work into a Wrapped-style story: **Claude Code** sessions, **git** commits and the **tasks** you closed in your tracker (Linear, Jira, GitHub Issues, ClickUp, Asana), in English or Portuguese.
+Your year of work, told like Spotify Wrapped. Type `/dev-wrapped` in Claude Code and it joins three things that already know what you did this year: your **Claude Code** history, your **git** commits, and the **tasks** you closed in your tracker (Linear, Jira, GitHub Issues, ClickUp, Asana). Out comes a story: tasks shipped, your busiest month, your top repo, the receipts, your dev personality, with its own music and a share card at the end. In English or Portuguese.
+
+Built on top of [claude-wrapped](https://github.com/nateherkai/claude-wrapped). An unofficial fan project, not affiliated with Anthropic, Spotify, Linear or Atlassian.
+
+![Dev Wrapped slides: cover, tasks shipped, hours with Claude, the receipts, your dev personality, and the share card](docs/hero.jpg)
+
+## What you'll get
+
+Up to 23 full-screen slides you tap through like a story, with a soundtrack that builds as the reveals get bigger. These screenshots come from a real 2026 wrapped; slides that would show private repo names or task titles are left out here.
+
+| | | | |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/cover.jpg" width="180" alt="Cover slide"> | <img src="docs/tasks.jpg" width="180" alt="Tasks closed, split into tasks and sub-tasks"> | <img src="docs/timeline.jpg" width="180" alt="Month by month: tasks as bars, commits as a line"> | <img src="docs/types.jpg" width="180" alt="What your commits say"> |
+| Cover | Tasks shipped (after a quiz) | Month by month | Commit types |
+| <img src="docs/clock.jpg" width="180" alt="When you commit"> | <img src="docs/hours.jpg" width="180" alt="Hours with Claude Code"> | <img src="docs/receipts.jpg" width="180" alt="The receipts"> | <img src="docs/personality.jpg" width="180" alt="Dev personality"> |
+| Your commit clock | Hours with Claude | The receipts | Your personality |
+
+Along the way it also covers your bug hunt, top labels, git totals, a teaser and reveal of your top repo with the rest of the lineup, languages, your biggest day, how long a task takes you from start to finish, your biggest parent task and boards, and what happens when the ticket meets the terminal (tasks per Claude hour, commits per task, merged PRs).
+
+There are seven personalities (The Integrator, The Legacy Cleaner, The Builder, The Night Owl, The Weekend Warrior, The Slicer, The Shipper), each with a four-letter code, trait meters and a runner-up. There's deliberately no "bug hunter": bug counts mostly reflect who was on duty, not the person.
+
+At the end you get a 1080x1920 share card in four colors. It leaves out task titles and repo names, so it's safe to post.
+
+| | | | |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/card-1.jpg" width="180" alt="Share card, orange"> | <img src="docs/card-2.jpg" width="180" alt="Share card, purple"> | <img src="docs/card-3.jpg" width="180" alt="Share card, dark"> | <img src="docs/card-4.jpg" width="180" alt="Share card, pink"> |
 
 ## Install
+
+You need [Claude Code](https://claude.com/claude-code) and Node 18 or newer (`node --version`; get it at [nodejs.org](https://nodejs.org)). `git` is assumed. The [GitHub CLI](https://cli.github.com) (`gh`) is optional, for GitHub Issues and merged PRs.
+
+**Easiest:** open Claude Code and paste this:
+
+```
+Install the skill from https://github.com/matheusgnetto/dev-wrapped into my ~/.claude/skills/dev-wrapped folder
+```
+
+**Or do it yourself:**
+
+Mac or Linux:
 
 ```bash
 git clone https://github.com/matheusgnetto/dev-wrapped ~/.claude/skills/dev-wrapped
 ```
 
-Then in Claude Code type `/dev-wrapped` or ask for "my dev wrapped" (or "meu dev wrapped"). Needs Node 18+. `gh` is optional (for `--github`). To pull your tasks, connect your tracker to Claude Code first (Linear, Atlassian/Jira, …); the skill uses the connector you already have.
+Windows (PowerShell):
 
-## Language
-
-The page comes in English or Portuguese. Claude picks the language you're talking to it in. Running the script by hand, `--lang en|pt` decides; without it, the OS locale (`LC_ALL`, `LANG`) is used, and English is the default.
-
-## Run by hand
-
-```bash
-node scripts/wrapped.mjs --lang en --tasks linear-page1.json,linear-page2.json --github
+```powershell
+git clone https://github.com/matheusgnetto/dev-wrapped "$env:USERPROFILE\.claude\skills\dev-wrapped"
 ```
 
-| Flag | What it does |
+## Connect your tracker
+
+Dev Wrapped reads your tasks through the tracker connector you already use in Claude Code. It never asks for an API token.
+
+| Tracker | How |
 |---|---|
-| `--year 2026` | Year to wrap (default: current year) |
-| `--lang en\|pt` | Page language |
-| `--tasks a.json,b.json` | Raw tracker exports (see `references/tasks-format.md`) |
+| Linear | Connect Linear in Claude Code. Claude fetches your closed issues, every page. |
+| Jira / Atlassian | Connect Atlassian in Claude Code. Claude runs a JQL search for your resolved issues. |
+| GitHub Issues | Log in with `gh auth login`. The skill fetches them itself and also counts your merged PRs. |
+| ClickUp, Asana, others | Connect the tracker. Claude saves the raw export; unknown shapes can be written in [the documented format](references/tasks-format.md). |
+
+No tracker? It still works with just Claude Code and git.
+
+## Run
+
+Start a new Claude Code chat and type:
+
+```
+/dev-wrapped
+```
+
+Or just ask: "make my dev wrapped", "meu dev wrapped em português". Claude fetches your tasks, scans your history and repos, builds the page, and opens it in your browser. Turn the sound on and tap through. At the end, pick a color and save your card.
+
+**Language:** the page comes in English or Portuguese, matching the language you talk to Claude in. You can ask for either one.
+
+You can also run it without Claude:
+
+```bash
+node ~/.claude/skills/dev-wrapped/scripts/wrapped.mjs --lang en --tasks linear-page1.json,linear-page2.json --github
+```
+
+| Option | What it does |
+|---|---|
+| `--lang en\|pt` | Page language (default: your OS locale, else English) |
+| `--year 2025` | Wrap an earlier year |
+| `--tasks a.json,b.json` | Raw tracker exports ([format](references/tasks-format.md)) |
 | `--github` | Fetch your closed GitHub issues and count merged PRs with `gh` |
 | `--repos ~/work,~/oss` | Extra folders to look for git repos in |
 | `--author me@old.com` | Extra git identity to count as you |
-| `--name Alex` | Name on the cover |
-| `--chat <export.zip>` | Add claude.ai chats (claude-wrapped feature) |
+| `--name Alex` | Name on the cover and card |
+| `--chat <export.zip>` | Add your claude.ai chats ([how to export](https://github.com/nateherkai/claude-wrapped#use-the-claude-app-too)) |
 | `--no-claude`, `--no-git` | Skip a source |
-| `--out <dir>` | Output folder (default `~/dev-wrapped/`) |
-| `--no-open` | Don't open the browser |
+| `--out <folder>`, `--no-open` | Output folder (default `~/dev-wrapped/`), don't open the browser |
 
-Output: `dev-wrapped-<year>.html` (self-contained page) and `dev-wrapped-<year>.json`.
+The page is saved to `~/dev-wrapped/dev-wrapped-<year>.html`. It's one file, so you can open it again any time.
+
+## How it finds your work
+
+- **Claude Code:** the session logs in `~/.claude/projects`, read with claude-wrapped's scanner.
+- **git:** every repo Claude Code ran in, the repos next to them, the current folder, and any `--repos`. Worktrees of the same repo count once. Commits are matched to your `git config user.email` and `user.name`; add `--author` for older identities.
+- **Tasks:** only tasks assigned to you and completed in the year. Canceled and duplicate tasks are dropped.
+
+If your tracker starts mid-year (you joined the team, or the company switched tools), the month-by-month slide says so: the earlier months show up in git only.
 
 ## Privacy
 
-Everything is computed locally and nothing is uploaded. The share card has numbers only: no task titles, no repo names. Details in [SECURITY.md](SECURITY.md).
+Everything runs on your computer and nothing is uploaded. The page shows repo names, label and board names, and the titles of your longest task and biggest parent task. The share card leaves all of those out, so it's safe to post. The generated files are in `.gitignore`, so a fork can't commit them by accident. Details in [SECURITY.md](SECURITY.md).
 
-## Credits
+## Want a full year next time?
 
-The Claude Code scanner, music engine and shapes come from [claude-wrapped](https://github.com/nateherkai/claude-wrapped) by Nate Herk (MIT).
+Claude Code deletes sessions older than 30 days by default. To keep a whole year, add this to `~/.claude/settings.json`:
+
+```json
+{ "cleanupPeriodDays": 400 }
+```
+
+## Credits and license
+
+MIT. The Claude Code scanner, the music engine and the cut-paper shapes come from [claude-wrapped](https://github.com/nateherkai/claude-wrapped) by Nate Herk (MIT); its code is vendored unchanged in `vendor/claude-wrapped/`. The AIS logo is not included: the two logo files there are blank placeholders (see [the notice](vendor/claude-wrapped/NOTICE.md)).

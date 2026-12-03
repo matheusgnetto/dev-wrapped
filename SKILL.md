@@ -65,4 +65,4 @@ Cover (spinning title ring), intro, a guess-the-number quiz, tasks closed (tasks
 - `scripts/tasks.mjs`: normalizes tracker exports, computes task stats, and the `gh` fetcher.
 - `assets/template.html`: story player, strings in English and Portuguese, music engine, share card.
 - `references/tasks-format.md`: the normalized task format, for trackers the normalizer doesn't recognize.
-- `vendor/claude-wrapped/`: the Claude Code scanner from github.com/nateherkai/claude-wrapped (MIT), used unchanged.
+- `vendor/claude-wrapped/`: the Claude Code scanner from github.com/nateherkai/claude-wrapped (MIT), code unchanged; the AIS logo files are blank placeholders (see its NOTICE.md).
