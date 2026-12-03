@@ -153,6 +153,7 @@ export async function scanGit({ year, repos, authors }) {
     langs: [...langs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, n]) => ({ name, share: n / langTotal })),
     types: [...types.entries()].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n })),
     first,
+    days: Object.fromEntries(dayKeys.map(k => [k, days.get(k)])),
   };
 }
 

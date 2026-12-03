@@ -1,31 +1,31 @@
 # Dev Wrapped
 
-Your year of work, told like Spotify Wrapped. Type `/dev-wrapped` in Claude Code and it joins three things that already know what you did this year: your **Claude Code** history, your **git** commits, and the **tasks** you closed in your tracker (Linear, Jira, GitHub Issues, ClickUp, Asana). Out comes a story: tasks shipped, your busiest month, your top repo, the receipts, your dev personality, with its own music and a share card at the end. In English or Portuguese.
+**Your year, shipped.** dev-wrapped writes the release notes for your year of work. Type `/dev-wrapped` in Claude Code and it reads three things that already know what you did: your **Claude Code** history, your **git** commits, and the **tasks** you closed in your tracker (Linear, Jira, GitHub Issues, ClickUp, Asana). You get a story you tap through, with its own soundtrack, and a release notes card to share at the end. In English or Portuguese.
 
-Built on top of [claude-wrapped](https://github.com/nateherkai/claude-wrapped). An unofficial fan project, not affiliated with Anthropic, Spotify, Linear or Atlassian.
+It started as an experiment on top of [claude-wrapped](https://github.com/nateherkai/claude-wrapped) by Nate Herk: what if the recap also knew about my tickets and my commits? An unofficial project, not affiliated with Anthropic, Spotify, Linear or Atlassian.
 
-![Dev Wrapped slides: cover, tasks shipped, hours with Claude, the receipts, your dev personality, and the share card](docs/hero.jpg)
+![dev-wrapped slides: cover, tasks shipped, hours pairing with Claude, patch notes, your dev personality, and the release notes card](docs/hero.jpg)
 
 ## What you'll get
 
-Up to 23 full-screen slides you tap through like a story, with a soundtrack that builds as the reveals get bigger. These screenshots come from a real 2026 wrapped; slides that would show private repo names or task titles are left out here.
+Up to 23 full-screen slides you tap through like a story, drawn in a git-graph style, with a soundtrack that builds as the reveals get bigger. These screenshots come from a real 2026 release; slides that would show private repo names or task titles are left out here.
 
 | | | | |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/cover.jpg" width="180" alt="Cover slide"> | <img src="docs/tasks.jpg" width="180" alt="Tasks closed, split into tasks and sub-tasks"> | <img src="docs/timeline.jpg" width="180" alt="Month by month: tasks as bars, commits as a line"> | <img src="docs/types.jpg" width="180" alt="What your commits say"> |
-| Cover | Tasks shipped (after a quiz) | Month by month | Commit types |
+| Cover | Shipped (after a quiz) | Commit history | Changelog by type |
 | <img src="docs/clock.jpg" width="180" alt="When you commit"> | <img src="docs/hours.jpg" width="180" alt="Hours with Claude Code"> | <img src="docs/receipts.jpg" width="180" alt="The receipts"> | <img src="docs/personality.jpg" width="180" alt="Dev personality"> |
-| Your commit clock | Hours with Claude | The receipts | Your personality |
+| Commit clock | Pair programming | Patch notes | Signed-off-by: you |
 
-Along the way it also covers your bug hunt, top labels, git totals, a teaser and reveal of your top repo with the rest of the lineup, languages, your biggest day, how long a task takes you from start to finish, your biggest parent task and boards, and what happens when the ticket meets the terminal (tasks per Claude hour, commits per task, merged PRs).
+Along the way it also covers the bugs you fixed, your top labels, your diff stats, a teaser and reveal of your main repo with the rest of the lineup, languages, your peak day, your lead time from start to finish, your biggest epic and boards, and what happens when the ticket meets the terminal (tasks per Claude hour, commits per task, merged PRs).
 
 There are seven personalities (The Integrator, The Legacy Cleaner, The Builder, The Night Owl, The Weekend Warrior, The Slicer, The Shipper), each with a four-letter code, trait meters and a runner-up. There's deliberately no "bug hunter": bug counts mostly reflect who was on duty, not the person.
 
-At the end you get a 1080x1920 share card in four colors. It leaves out task titles and repo names, so it's safe to post.
+At the end you get your **release notes**: a 1080x1920 card with a contribution heatmap of the whole year and a changelog of what you shipped, fixed, committed and paired on. Four colors. It leaves out task titles and repo names, so it's safe to post.
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/card-1.jpg" width="180" alt="Share card, orange"> | <img src="docs/card-2.jpg" width="180" alt="Share card, purple"> | <img src="docs/card-3.jpg" width="180" alt="Share card, dark"> | <img src="docs/card-4.jpg" width="180" alt="Share card, pink"> |
+| <img src="docs/card-1.jpg" width="180" alt="Release notes card, navy"> | <img src="docs/card-2.jpg" width="180" alt="Release notes card, paper"> | <img src="docs/card-3.jpg" width="180" alt="Release notes card, green"> | <img src="docs/card-4.jpg" width="180" alt="Release notes card, blue"> |
 
 ## Install
 
@@ -72,7 +72,7 @@ Start a new Claude Code chat and type:
 /dev-wrapped
 ```
 
-Or just ask: "make my dev wrapped", "meu dev wrapped em português". Claude fetches your tasks, scans your history and repos, builds the page, and opens it in your browser. Turn the sound on and tap through. At the end, pick a color and save your card.
+Or just ask: "make my dev wrapped", "meu dev wrapped em português". Claude fetches your tasks, scans your history and repos, builds the page, and opens it in your browser. Turn the sound on and tap through. At the end, pick a color and save your release notes.
 
 **Language:** the page comes in English or Portuguese, matching the language you talk to Claude in. You can ask for either one.
 
@@ -103,7 +103,7 @@ The page is saved to `~/dev-wrapped/dev-wrapped-<year>.html`. It's one file, so 
 - **git:** every repo Claude Code ran in, the repos next to them, the current folder, and any `--repos`. Worktrees of the same repo count once. Commits are matched to your `git config user.email` and `user.name`; add `--author` for older identities.
 - **Tasks:** only tasks assigned to you and completed in the year. Canceled and duplicate tasks are dropped.
 
-If your tracker starts mid-year (you joined the team, or the company switched tools), the month-by-month slide says so: the earlier months show up in git only.
+If your tracker starts mid-year (you joined the team, or the company switched tools), the commit history slide says so: the earlier months show up in git only.
 
 ## Privacy
 
@@ -119,4 +119,4 @@ Claude Code deletes sessions older than 30 days by default. To keep a whole year
 
 ## Credits and license
 
-MIT. The Claude Code scanner, the music engine and the cut-paper shapes come from [claude-wrapped](https://github.com/nateherkai/claude-wrapped) by Nate Herk (MIT); its code is vendored unchanged in `vendor/claude-wrapped/`. The AIS logo is not included: the two logo files there are blank placeholders (see [the notice](vendor/claude-wrapped/NOTICE.md)).
+MIT. The story format, the Claude Code scanner and the music engine come from [claude-wrapped](https://github.com/nateherkai/claude-wrapped) by Nate Herk (MIT); its code is vendored unchanged in `vendor/claude-wrapped/`. The git-graph visuals, the release notes card, the git and tracker scanners and the copy are dev-wrapped's own. The AIS logo is not included: the two logo files there are blank placeholders (see [the notice](vendor/claude-wrapped/NOTICE.md)).

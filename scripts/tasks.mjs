@@ -155,5 +155,6 @@ export function taskStats(tasks) {
     longest: longest ? { title: longest.t.title, days: Math.round(longest.d) } : null,
     parents: parents.length, epic: parents[0] ? { title: titleOf(parents[0].name) || parents[0].name, n: parents[0].n } : null,
     firstDay: local(first.completedAt),
+    days: Object.fromEntries([...days.entries()].sort()),
   };
 }

@@ -1,6 +1,6 @@
 ---
 name: dev-wrapped
-description: Use when someone asks for a "dev wrapped", "/dev-wrapped", "my year in code", "my year with Claude and Linear/Jira/GitHub", a Spotify-Wrapped-style recap of their work, or a year-in-review that joins Claude Code usage, git commits and the tasks they closed in a tracker (Linear, Jira/Atlassian, GitHub Issues, ClickUp, Asana). Builds a story page with music, a quiz, a dev personality and a shareable 1080x1920 card, in English or Portuguese. Everything is computed locally.
+description: Use when someone asks for a "dev wrapped", "/dev-wrapped", "my year in code", "my year with Claude and Linear/Jira/GitHub", a Spotify-Wrapped-style recap of their work, or a year-in-review that joins Claude Code usage, git commits and the tasks they closed in a tracker (Linear, Jira/Atlassian, GitHub Issues, ClickUp, Asana). Writes the release notes for the year as a story page with music, a quiz, a dev personality and a shareable 1080x1920 release notes card with a contribution heatmap, in English or Portuguese. Everything is computed locally.
 argument-hint: [--year 2026] [--lang en|pt] [--name Alex] [--repos ~/code] [--author me@work.com]
 ---
 
@@ -51,7 +51,7 @@ Each source is optional. Slides without data are skipped.
 
 ## What's in the story
 
-Cover (spinning title ring), intro, a guess-the-number quiz, tasks closed (tasks vs sub-tasks), month by month (tasks as bars, commits as a line), bug hunt, top labels, git totals, a teaser and reveal of the top repo with the rest of the lineup, commit types, languages, the biggest day, the commit clock (night and weekend share), cycle time and the longest task, the biggest parent task and boards, hours with Claude Code, tracker × git × Claude cross metrics (merged PRs with `--github`), the receipts (six little counts with a quip each), a personality teaser, the dev personality (8 types, a four-letter code, trait meters and a runner-up) and the share card (four color themes, save, share, replay).
+Cover (a git graph that draws itself), intro, a guess-the-number quiz, tasks closed (tasks vs sub-tasks), month by month (tasks as bars, commits as a line), bug hunt, top labels, git totals, a teaser and reveal of the top repo with the rest of the lineup, commit types, languages, the biggest day, the commit clock (night and weekend share), cycle time and the longest task, the biggest parent task and boards, hours with Claude Code, tracker × git × Claude cross metrics (merged PRs with `--github`), patch notes (six little counts with a quip each), a personality teaser, the dev personality (8 types, a four-letter code, trait meters and a runner-up) and the release notes card (contribution heatmap, changelog lines, four color themes, save, share, replay).
 
 ## Privacy
 
