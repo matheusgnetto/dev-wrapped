@@ -4,7 +4,7 @@
 
 It started as an experiment on top of [claude-wrapped](https://github.com/nateherkai/claude-wrapped) by Nate Herk: what if the recap also knew about my tickets and my commits? An unofficial project, not affiliated with Anthropic, Spotify, Linear or Atlassian.
 
-![dev-wrapped slides: cover, tasks shipped, hours pairing with Claude, patch notes, your dev personality, and the release notes card](docs/hero.jpg)
+![dev-wrapped slides: cover, tasks shipped, hours pairing with Claude, patch notes, your dev personality, and the release notes card](docs/hero-2026.jpg)
 
 ## What you'll get
 
@@ -12,9 +12,9 @@ Up to 23 full-screen slides you tap through like a story, drawn in a git-graph s
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/cover.jpg" width="180" alt="Cover slide"> | <img src="docs/tasks.jpg" width="180" alt="Tasks closed, split into tasks and sub-tasks"> | <img src="docs/timeline.jpg" width="180" alt="Month by month: tasks as bars, commits as a line"> | <img src="docs/types.jpg" width="180" alt="What your commits say"> |
+| <img src="docs/cover-2026.jpg" width="180" alt="Cover slide"> | <img src="docs/tasks-2026.jpg" width="180" alt="Tasks closed, split into tasks and sub-tasks"> | <img src="docs/timeline-2026.jpg" width="180" alt="Month by month: tasks as bars, commits as a line"> | <img src="docs/types-2026.jpg" width="180" alt="What your commits say"> |
 | Cover | Shipped (after a quiz) | Commit history | Changelog by type |
-| <img src="docs/clock.jpg" width="180" alt="When you commit"> | <img src="docs/hours.jpg" width="180" alt="Hours with Claude Code"> | <img src="docs/receipts.jpg" width="180" alt="The receipts"> | <img src="docs/personality.jpg" width="180" alt="Dev personality"> |
+| <img src="docs/clock-2026.jpg" width="180" alt="When you commit"> | <img src="docs/hours-2026.jpg" width="180" alt="Hours with Claude Code"> | <img src="docs/receipts-2026.jpg" width="180" alt="The receipts"> | <img src="docs/personality-2026.jpg" width="180" alt="Dev personality"> |
 | Commit clock | Pair programming | Patch notes | Signed-off-by: you |
 
 Along the way it also covers the bugs you fixed, your top labels, your diff stats, a teaser and reveal of your main repo with the rest of the lineup, languages, your peak day, your lead time from start to finish, your biggest epic and boards, and what happens when the ticket meets the terminal (tasks per Claude hour, commits per task, merged PRs).
@@ -25,7 +25,7 @@ At the end you get your **release notes**: a 1080x1920 card written as a `git di
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/card-1.jpg" width="180" alt="Release notes card, paper"> | <img src="docs/card-2.jpg" width="180" alt="Release notes card, navy"> | <img src="docs/card-3.jpg" width="180" alt="Release notes card, midnight"> | <img src="docs/card-4.jpg" width="180" alt="Release notes card, blue"> |
+| <img src="docs/card-paper.jpg" width="180" alt="Release notes card, paper"> | <img src="docs/card-navy.jpg" width="180" alt="Release notes card, navy"> | <img src="docs/card-midnight.jpg" width="180" alt="Release notes card, midnight"> | <img src="docs/card-blue.jpg" width="180" alt="Release notes card, blue"> |
 
 ## Install
 
