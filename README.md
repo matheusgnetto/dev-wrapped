@@ -25,7 +25,7 @@ At the end you get your **release notes**: a 1080x1920 card with a contribution 
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/card-1.jpg" width="180" alt="Release notes card, navy"> | <img src="docs/card-2.jpg" width="180" alt="Release notes card, paper"> | <img src="docs/card-3.jpg" width="180" alt="Release notes card, green"> | <img src="docs/card-4.jpg" width="180" alt="Release notes card, blue"> |
+| <img src="docs/card-1.jpg" width="180" alt="Release notes card, neon"> | <img src="docs/card-2.jpg" width="180" alt="Release notes card, paper"> | <img src="docs/card-3.jpg" width="180" alt="Release notes card, green"> | <img src="docs/card-4.jpg" width="180" alt="Release notes card, blue"> |
 
 ## Install
 

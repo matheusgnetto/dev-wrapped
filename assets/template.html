@@ -860,7 +860,7 @@ $('#btnPause').setAttribute('aria-label', L.pause); $('#btnSound').setAttribute(
 /* ============================== share card ============================== */
 const Card = (() => {
   const THEMES = [
-    { name: 'navy',  bg: '#0E1A2B', fg: '#F4F1EA', ac: '#2BD67B', heat: [43, 214, 123], sub: 'rgba(244,241,234,.6)', rule: 'rgba(244,241,234,.18)' },
+    { name: 'neon',  bg: '#0B0B12', fg: '#F5F7FF', ac: '#C6FF00', heat: [198, 255, 0], sub: 'rgba(245,247,255,.6)', rule: 'rgba(245,247,255,.14)', glow: [[120, 260, 520, '255,43,214'], [980, 1500, 600, '0,229,255'], [900, 300, 380, '140,158,255']] },
     { name: 'paper', bg: '#F4F1EA', fg: '#0E1A2B', ac: '#3D5AFE', heat: [61, 90, 254], sub: 'rgba(14,26,43,.6)', rule: 'rgba(14,26,43,.15)' },
     { name: 'green', bg: '#2BD67B', fg: '#0E1A2B', ac: '#0E1A2B', heat: [14, 26, 43], sub: 'rgba(14,26,43,.65)', rule: 'rgba(14,26,43,.2)' },
     { name: 'blue',  bg: '#3D5AFE', fg: '#FFFFFF', ac: '#FFD23F', heat: [255, 210, 63], sub: 'rgba(255,255,255,.7)', rule: 'rgba(255,255,255,.22)' },
@@ -874,6 +874,8 @@ const Card = (() => {
     const fit = (txt, w, max, min, weight = 900) => { let z = max; x.font = F(weight, z); while (z > min && x.measureText(txt).width > w) { z -= 2; x.font = F(weight, z); } return z; };
     const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
     x.fillStyle = th.bg; x.fillRect(0, 0, 1080, 1920);
+    // soft neon glows behind the content (neon theme)
+    for (const [cx, cy, r, col] of th.glow || []) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, `rgba(${col},.45)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); }
     // header
     x.fillStyle = th.ac; x.font = M(700, 30); x.fillText(L.rnTitle, 80, 130);
     x.fillStyle = th.sub; x.textAlign = 'right'; x.fillText('dev-wrapped', 1000, 130); x.textAlign = 'left';
