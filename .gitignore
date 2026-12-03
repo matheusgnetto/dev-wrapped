@@ -1,0 +1,15 @@
+# Generated output and raw task exports hold personal data: never commit them.
+dev-wrapped-*.html
+dev-wrapped-*.json
+claude-wrapped-*.html
+claude-wrapped-*.json
+.claude-part/
+tasks/
+*.png
+!docs/*.png
+!vendor/**/*.png
+
+node_modules/
+.DS_Store
+*.log
+.env*

@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dev Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1ED760; --black:#121212; --white:#FFFFFF; --pink:#F573A0; --violet:#4100F5; --yellow:#E8F95A;
+  --orange:#FF6437; --blue:#2D46B9; --mint:#9CF0E1; --red:#E91429; --lilac:#C39EFF;
+  --display:"Bricolage Grotesque", "Arial Black", system-ui, sans-serif; --mono:"JetBrains Mono", ui-monospace, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--white);font-family:var(--display);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{display:grid;place-items:center}
+#backdrop{position:fixed;inset:-10%;filter:blur(90px) saturate(1.3);opacity:.5;transition:background .8s ease}
+.stage{position:relative;height:min(calc(100dvh - 28px),940px);aspect-ratio:9/16;max-width:100vw;container-type:size;border-radius:20px;overflow:clip;box-shadow:0 30px 120px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media (max-width:640px),(max-height:520px){.stage{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0}}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:40;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bars{position:absolute;top:2.6cqw;left:3cqw;right:3cqw;display:flex;gap:1cqw;z-index:50}
+.bar{flex:1;height:.8cqw;min-height:3px;border-radius:9px;background:rgba(127,127,127,.4);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:currentColor}
+.chrome{position:absolute;top:5.4cqw;left:4cqw;right:4cqw;display:flex;justify-content:space-between;align-items:center;z-index:50;font:700 2.7cqw/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.chrome .logo{display:flex;align-items:center;gap:1.6cqw}
+.chrome .logo i{width:5cqw;height:5cqw;border-radius:50%;background:currentColor;display:grid;place-items:center}
+.chrome .logo i::after{content:"";width:2.4cqw;height:1.6cqw;border-top:.5cqw solid var(--bgc,#000);border-bottom:.5cqw solid var(--bgc,#000)}
+.chrome .btns{display:flex;gap:2cqw}
+.chrome button{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.22)}
+.chrome button svg{width:4.2cqw;height:4.2cqw;fill:currentColor}
+.tapzone{position:absolute;top:14cqw;bottom:0;z-index:30}
+.tapzone.prev{left:0;width:30%}.tapzone.next{right:0;width:70%}
+.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:5;width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:26px;cursor:pointer}
+@media (max-width:900px){.nav{display:none}}
+.slide{position:absolute;inset:0;padding:17cqw 7.5cqw 9cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.slide.active{opacity:1;pointer-events:auto}
+.shapes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.content{position:relative;z-index:2;display:flex;flex-direction:column;height:100%}
+.a{opacity:0}
+.active .a{animation:rise .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0s)}
+.active .pop{animation:pop .7s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d,0s)}
+.active .slideL{animation:slideL .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(8cqw)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-40cqw)}to{opacity:1;transform:none}}
+@keyframes drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--dx,3cqw),var(--dy,-4cqw)) rotate(var(--rot,20deg))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.shape{position:absolute;animation:drift var(--t,14s) ease-in-out infinite}
+.kicker{font:500 3.1cqw/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+.h1{font-weight:800;font-size:13cqw;line-height:.9;letter-spacing:-.035em;font-variation-settings:"wdth" 82}
+.h2{font-weight:800;font-size:8.8cqw;line-height:.97;letter-spacing:-.03em;font-variation-settings:"wdth" 85}
+.h3{font-weight:800;font-size:6cqw;line-height:1.05;letter-spacing:-.025em}
+.big{font-weight:800;font-size:30cqw;line-height:.85;letter-spacing:-.05em;font-variation-settings:"wdth" 75;font-variant-numeric:tabular-nums}
+.body{font-weight:700;font-size:4.6cqw;line-height:1.25;letter-spacing:-.01em}
+.small{font:500 2.7cqw/1.4 var(--mono);opacity:.8}
+.it{font-style:italic}
+.spacer{flex:1}
+.mt1{margin-top:2cqw}.mt2{margin-top:4cqw}.mt3{margin-top:7cqw}
+.hl{display:inline-block;padding:0 2cqw;border-radius:99cqw}
+.rank{display:flex;flex-direction:column;gap:3cqw}
+.row{display:flex;align-items:center;gap:3.4cqw}
+.row .n{font-weight:800;font-size:8cqw;width:9cqw;font-variant-numeric:tabular-nums}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:800;font-size:6.4cqw;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
+.row .t small{font:500 2.9cqw/1.3 var(--mono);opacity:.8}
+.hero1{display:flex;align-items:center;gap:4cqw;margin-bottom:4cqw;padding:4cqw;border-radius:5cqw}
+.badge{width:22cqw;height:22cqw;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:12cqw}
+.disc{width:30cqw;height:30cqw;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;animation:spin 6s linear infinite;background:repeating-radial-gradient(circle,#121212 0 .6cqw,#1e1e1e .6cqw 1.2cqw)}
+.disc::after{content:"";position:absolute;width:11cqw;height:11cqw;border-radius:50%;background:var(--lbl,#1ED760)}
+.disc::before{content:"";position:absolute;width:2cqw;height:2cqw;border-radius:50%;background:#121212;z-index:2}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.tile{border-radius:4cqw;padding:4.2cqw;display:flex;flex-direction:column;gap:1.4cqw;min-height:28cqw}
+.tile b{font-weight:800;font-size:10.5cqw;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.tile span{font-weight:700;font-size:3.5cqw;line-height:1.2}
+.tile em{font:500 2.5cqw/1.3 var(--mono);font-style:normal;opacity:.75;margin-top:auto}
+.ring{position:absolute;width:150cqw;height:150cqw;right:-80cqw;bottom:-72cqw;animation:spin 40s linear infinite}
+.ring text{font:800 7.4px var(--display);letter-spacing:1.4px;text-transform:uppercase}
+.barrow{display:grid;grid-template-columns:34cqw 1fr 12cqw;align-items:center;gap:2.6cqw}
+.barrow .val{font:700 3.2cqw/1 var(--mono);text-align:right}
+.barrow .lab{font-weight:700;font-size:4.2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barrow .track{height:7cqw;border-radius:2cqw;position:relative;overflow:hidden}
+.barrow .fill{display:block;height:100%;border-radius:2cqw;transform-origin:left;transform:scaleX(0)}
+.active .barrow .fill{animation:growx 1.2s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d)}
+@keyframes growx{to{transform:scaleX(1)}}
+.traits{display:grid;gap:2.2cqw}
+.trait{display:grid;grid-template-columns:26cqw 1fr 9cqw;align-items:center;gap:2.4cqw;font:700 2.8cqw/1 var(--mono);text-transform:uppercase}
+.trait span:last-child{text-align:right}
+.tm{position:relative;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.28);overflow:hidden}
+.tm i{position:absolute;left:0;top:0;bottom:0;border-radius:2cqw;background:#fff}
+.swatches{display:flex;gap:3cqw;justify-content:center;margin:3cqw 0}
+.swatches button{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;border:.7cqw solid rgba(255,255,255,.5);position:relative;z-index:35}
+.swatches button.on{border-color:#fff;transform:scale(1.15)}
+.opts{display:flex;flex-direction:column;gap:3cqw}
+.opt{all:unset;cursor:pointer;display:flex;justify-content:center;align-items:center;padding:4.6cqw 5cqw;border-radius:99cqw;font-weight:800;font-size:7.4cqw;border:.7cqw solid currentColor;transition:transform .2s,background .3s,color .3s;position:relative;z-index:35}
+.opt:hover{transform:scale(1.03)}
+.opt.right{background:#C8F43A;color:#161412;border-color:#C8F43A}
+.opt.wrong{opacity:.35}
+.split{display:flex;height:16cqw;border-radius:4cqw;overflow:hidden}
+.split div{display:flex;flex-direction:column;justify-content:center;padding:0 4cqw;font-weight:800;font-size:6cqw;line-height:1;letter-spacing:-.03em}
+.split div small{font:500 2.6cqw/1.2 var(--mono);letter-spacing:0;margin-top:1cqw}
+.chart{position:relative;height:62cqw;display:grid;grid-template-columns:repeat(12,1fr);gap:1.4cqw;align-items:end}
+.chart .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.chart .col i{display:block;width:100%;border-radius:1.6cqw 1.6cqw .4cqw .4cqw;transform-origin:bottom;transform:scaleY(0)}
+.active .chart .col i{animation:grow 1s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d)}
+.chart .col em{font:500 2.4cqw/1 var(--mono);font-style:normal;margin-top:1.4cqw;text-transform:uppercase}
+.chart .col small{font:500 2.3cqw/1 var(--mono);margin-bottom:.8cqw}
+.chart svg{position:absolute;left:0;right:0;top:0;width:100%;height:calc(100% - 4cqw);overflow:visible;pointer-events:none}
+.chart path.line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:2000;stroke-dashoffset:2000}
+.active .chart path.line{animation:draw 2.4s .9s ease forwards}
+.legend{display:flex;gap:4cqw;font:500 2.6cqw/1 var(--mono);text-transform:uppercase}
+.legend span{display:flex;align-items:center;gap:1.4cqw}
+.legend i{width:3cqw;height:3cqw;border-radius:.8cqw}
+.code{display:flex;gap:2.4cqw}
+.code div{flex:1;border-radius:3.6cqw;padding:3cqw 1cqw;text-align:center;background:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+.code b{display:block;font-weight:800;font-size:12cqw;line-height:1}
+.code small{display:block;font:500 2.2cqw/1.2 var(--mono);text-transform:uppercase;margin-top:1cqw}
+.aura{position:absolute;inset:-25%;filter:blur(16cqw);opacity:.95}
+.aura i{position:absolute;border-radius:50%;animation:drift 9s ease-in-out infinite}
+.start{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3cqw;padding:4.6cqw 9cqw;border-radius:99cqw;background:#161412;color:#F3EEE3;font-weight:800;font-size:5.6cqw;position:relative;z-index:35}
+.start svg{width:5cqw;height:5cqw;fill:currentColor}
+.actions{display:flex;gap:1.8cqw;position:relative;z-index:35}
+.actions button{all:unset;cursor:pointer;flex:1;text-align:center;padding:3cqw 1.4cqw;border-radius:99cqw;font-weight:800;font-size:3.3cqw;white-space:nowrap;background:#F3EEE3;color:#161412}
+.actions button.ghost{background:transparent;color:inherit;border:.5cqw solid currentColor}
+.cardimg{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:3cqw}
+.marquee{white-space:nowrap;overflow:hidden;font-weight:800;font-size:16cqw;letter-spacing:-.05em;line-height:1}
+.marquee span{display:inline-block;animation:mq 12s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.foot{font:500 2.4cqw/1.4 var(--mono);opacity:.75;margin-top:3cqw}
+.paused-ind{position:absolute;inset:0;display:none;place-items:center;z-index:45;pointer-events:none}
+.paused .paused-ind{display:grid}
+.paused-ind span{background:rgba(0,0,0,.6);color:#fff;font:500 3cqw/1 var(--mono);padding:3cqw 5cqw;border-radius:99cqw}
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<button class="nav" id="navPrev" style="left:24px">‹</button>
+<button class="nav" id="navNext" style="right:24px">›</button>
+<div class="stage" id="stage">
+  <div class="bars" id="bars"></div>
+  <div class="chrome"><div class="logo" id="logo"></div><div class="btns"><button id="btnPause"></button><button id="btnSound"></button></div></div>
+  <div id="slides"></div>
+  <div class="tapzone prev" id="tzPrev"></div><div class="tapzone next" id="tzNext"></div>
+  <div class="grain"></div>
+  <div class="paused-ind"><span id="pausedTxt"></span></div>
+</div>
+<script>
+"use strict";
+const D = /*__DATA__*/null;
+const C = D.claude, G = D.git, K = D.tasks;
+const LANG = D.lang === 'pt' ? 'pt' : 'en';
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n || 0).toLocaleString(LANG === 'pt' ? 'pt-BR' : 'en-US');
+const dec = n => LANG === 'pt' ? String(n).replace('.', ',') : String(n);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const short = n => n >= 1e6 ? dec((n / 1e6).toFixed(1)) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : fmt(n);
+const MUTED_START = new URLSearchParams(location.search).has('mute');
+const YEAR = D.year;
+
+/* ============================== strings ============================== */
+const I18N = {
+  en: {
+    months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    mshort: ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],
+    days: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+    date: k => { const d = new Date(k + 'T12:00:00'); return `${I18N.en.months[d.getMonth()]} ${d.getDate()}`; },
+    paused: 'PAUSED', pause: 'pause', sound: 'sound', title: `My ${YEAR}, delivered`,
+    coverKicker: n => n ? `${n}, this is your` : 'This is your',
+    coverTitle: `${YEAR}<br>Dev<br>Wrapped`,
+    coverBody: 'Every ticket, every commit and every Claude session, wrapped into one story.',
+    start: "Let's go", coverFoot: 'Sound on. Built from your tracker, git and Claude Code data on this computer.',
+    introTitle: `${YEAR} was a busy year.`, introSub: K && C ? 'You opened the tickets. Claude helped close them.<br>Let’s look back at all of it.' : C ? 'You wrote the code. Claude helped ship it.<br>Let’s look back at all of it.' : 'Let’s look back at all of it.',
+    quizKicker: 'Before we start', quizTasks: `How many tasks do you think you closed in ${YEAR}?`, quizCommits: `How many commits do you think you pushed in ${YEAR}?`, quizHours: `How many hours do you think you spent with Claude Code in ${YEAR}?`,
+    quizNoteTasks: 'Tasks and sub-tasks assigned to you.', quizNoteCommits: 'Your own commits, every repo.', quizNoteHours: 'Hours with Claude actively working.',
+    quizRight: 'Spot on. You know your own year.', quizWrong: 'Not even close! Here’s the real number.',
+    totalKicker: 'Shipped this year', totalSub: 'tasks closed with your name on them.', issues: 'tasks', subs: 'sub-tasks',
+    totalBody: (p, w, s) => `${p ? `Split from ${p} parent tasks, ` : ''}across ${w} weeks${s.length > 1 ? `, from ${s.join(' + ')}` : s.length ? `, all in ${s[0]}` : ''}.`,
+    tlKicker: 'Month by month', tlTitle: m => `${m} was your busiest month.`, tlBody: (c, t) => [c != null ? `${fmt(c)} commits` : null, t != null ? `${fmt(t)} tasks closed` : null].filter(Boolean).join(' and ') + '.',
+    tlLegendTasks: 'tasks closed', tlLegendCommits: 'commits',
+    tlFoot: (d, n) => `Your first tracked task closed on ${d}. Before that, git already had ${fmt(n)} commits of yours.`,
+    bugsKicker: 'Bug hunt', bugsTitle: 'bugs fixed.', bugsBody: n => n ? `${n} of them came in as <b>urgent</b>.` : 'Not one of them escaped.',
+    debt: 'tech-debt and maintenance tasks', hiprio: 'high or urgent priority tasks', bugsFoot: 'Bug = a bug-like label or type, or a title starting with [BUG].',
+    labelsKicker: 'What crossed your desk', labelsTitle: l => `${l} ruled your board.`, tasksUnit: 'tasks',
+    gitKicker: 'Meanwhile, in git', gitTitle: 'commits of your own', gitAdded: 'lines added', gitRemoved: 'lines removed', gitRepos: n => `across ${n} repos`, gitStreak: 'days in a row with a commit',
+    typesKicker: 'What your commits say', typesTitle: t => `Mostly <span class="it">${t}</span>.`, typesFoot: 'From conventional commit prefixes (feat:, fix:, …).',
+    TYPES: { feat: 'features', fix: 'fixes', docs: 'docs', chore: 'chores', refactor: 'refactors', test: 'tests', ci: 'CI', perf: 'performance', build: 'build', style: 'style', revert: 'reverts', other: 'other' },
+    langsKicker: 'Your languages', langsTitle: l => `You spoke ${l} the most.`, langsFoot: 'Share of lines changed, by file extension.',
+    dayKicker: 'Your biggest day', dayTitle: d => `${d} was a lot.`, dayTasks: 'tasks closed in a single day.', dayCommits: 'commits in a single day.',
+    dayWeek: (d, n) => `is your most productive day: ${fmt(n)}`, dayStreak: 'weeks in a row shipping something',
+    clockKicker: 'When you work', clockTitle: h => `Your commits peak at ${h}h.`, night: 'of commits between 10pm and 5am', weekend: 'of commits on weekends',
+    speedKicker: 'Start to finish', days_: 'days', speedBody: n => `is the typical time from starting a task to closing it. ${fmt(n)} started and finished <b>the same day</b>.`, longest: d => `The longest one: ${d} days in progress`,
+    epicKicker: 'Your biggest parent task', epicBody: 'sub-tasks you delivered in', teamsKicker: n => `You worked across ${n} ${n === 1 ? 'board' : 'boards'}`,
+    claudeKicker: 'Meanwhile, in the terminal', claudeTitle: 'You didn’t work alone.', claudeSub: 'with Claude Code working alongside you.',
+    subagents: 'subagents dispatched', linesWritten: 'lines of code written', claudeFoot: (s, m, d) => `${s}% of messages on ${m}.${d ? ` Claude history since ${I18N.en.date(d)}.` : ''}`,
+    togetherKicker: 'Tracker × git × Claude', togetherTitle: 'When the ticket meets the terminal.',
+    perHour: 'tasks closed per hour of Claude', perTask: 'commits per task', taskHour: 'the hour you close the most tasks', claudeHour: 'your peak hour with Claude', prs: 'pull requests merged', commitsYear: `commits in ${YEAR}`,
+    personaKicker: `Your dev personality in ${YEAR}`, claudeSaw: p => ` In the terminal, Claude read you as <b>${esc(p)}</b>.`, runnerUp: p => `Runner-up: ${p}`,
+    LEGEND: [{ I: 'Integrates', B: 'Bugs', M: 'Maintains', F: 'Features' }, { S: 'Slices', W: 'Whole' }, { R: 'Rapid', P: 'Patient' }, { D: 'Delegates', N: 'Night', S: 'Solo' }],
+    outroTitle: 'What a year.', outroSub: parts => parts.join(', ') + '.', outroEnd: `Bring on ${YEAR + 1}.`,
+    oTasks: n => `${fmt(n)} tasks`, oCommits: n => `${fmt(n)} commits`, oHours: n => `${fmt(n)} hours with Claude`,
+    cardKicker: `Your ${YEAR} in one card`, save: 'Save card', replay: 'Watch again', cardFoot: 'The card only has numbers. No task titles, no repo names: safe to share.',
+    cardTitle1: `My ${YEAR}`, cardTitle2: 'delivered', cardPersona: 'DEV PERSONALITY', cardBrand: 'TRACKER + GIT + CLAUDE CODE',
+    cTasks: 'Tasks closed', cSplit: 'Tasks · Sub-tasks', cBugs: 'Bugs fixed', cCommits: 'Commits', cBusiest: 'Busiest month', cHours: 'Hours with Claude', cLines: 'Lines changed', cCode: 'Code', cRepos: 'Repos',
+    file: `my-${YEAR}-dev-wrapped.png`,
+    PERSONA: {
+      integrator: ['The Integrator', 'If it has an API, you’ve piped it somewhere.', 'Integrations were your main thing this year: one platform after another, until the data arrived whole on the other side.'],
+      cleaner: ['The Legacy Cleaner', 'You pay off the debt nobody else wanted to touch.', 'Refactors, chores and tech debt: you left the codebase better than you found it.'],
+      builder: ['The Builder', 'New things, shipped.', 'Most of your year went into building new features, from ticket all the way to production.'],
+      nightOwl: ['The Night Owl', 'Your best commits come after dark.', 'A big slice of your commits landed between 10pm and 5am.'],
+      weekender: ['The Weekend Warrior', 'Saturdays are just quieter Mondays.', 'A real share of your year shipped on weekends.'],
+      slicer: ['The Slicer', 'Big problems, small sub-tasks.', 'More than half of what you shipped were sub-tasks: you break the work down before you build it.'],
+      shipper: ['The Shipper', 'Steady, every single week.', 'You kept shipping all year long, no drama, no gaps.'],
+    },
+  },
+  pt: {
+    months: ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],
+    mshort: ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],
+    days: ['domingo','segunda','terça','quarta','quinta','sexta','sábado'],
+    date: k => { const [y, m, d] = k.split('-'); return `${d}/${m}`; },
+    paused: 'PAUSADO', pause: 'pausar', sound: 'som', title: `Meu ${YEAR} entregue`,
+    coverKicker: n => n ? `${n}, este é o seu` : 'Este é o seu',
+    coverTitle: `${YEAR}<br>Dev<br>Wrapped`,
+    coverBody: 'Cada ticket, cada commit e cada sessão com o Claude, reunidos numa história só.',
+    start: 'Bora ver', coverFoot: 'Liga o som. Feito com dados do seu gerenciador de tasks, do git e do Claude Code nesta máquina.',
+    introTitle: `${YEAR} foi um ano cheio.`, introSub: K && C ? 'Você abriu os tickets. O Claude ajudou a fechar.<br>Vamos olhar tudo de volta.' : C ? 'Você escreveu o código. O Claude ajudou a entregar.<br>Vamos olhar tudo de volta.' : 'Vamos olhar tudo de volta.',
+    quizKicker: 'Antes de começar', quizTasks: `Quantas tasks você acha que fechou em ${YEAR}?`, quizCommits: `Quantos commits você acha que fez em ${YEAR}?`, quizHours: `Quantas horas você acha que passou com o Claude Code em ${YEAR}?`,
+    quizNoteTasks: 'Contando tasks e sub-tasks no seu nome.', quizNoteCommits: 'Seus commits, em todos os repos.', quizNoteHours: 'Horas com o Claude trabalhando de verdade.',
+    quizRight: 'Na mosca. Você conhece o próprio ano.', quizWrong: 'Passou longe! Vem ver o número certo.',
+    totalKicker: 'Entregas do ano', totalSub: 'tasks concluídas no seu nome.', issues: 'tasks', subs: 'sub-tasks',
+    totalBody: (p, w, s) => `${p ? `Saídas de ${p} tasks-mãe, ` : ''}em ${w} semanas do ano${s.length > 1 ? `, vindas de ${s.join(' + ')}` : s.length ? `, todas no ${s[0]}` : ''}.`,
+    tlKicker: 'Mês a mês', tlTitle: m => `${m} foi o seu mês mais intenso.`, tlBody: (c, t) => [c != null ? `${fmt(c)} commits` : null, t != null ? `${fmt(t)} tasks fechadas` : null].filter(Boolean).join(' e ') + '.',
+    tlLegendTasks: 'tasks fechadas', tlLegendCommits: 'commits',
+    tlFoot: (d, n) => `Sua primeira task registrada foi fechada em ${d}. Antes disso, o git já tinha ${fmt(n)} commits seus.`,
+    bugsKicker: 'Caça aos bugs', bugsTitle: 'bugs corrigidos.', bugsBody: n => n ? `${n} deles chegaram como <b>urgentes</b>.` : 'Nenhum escapou.',
+    debt: 'tasks de dívida técnica e manutenção', hiprio: 'entregas de prioridade alta ou urgente', bugsFoot: 'Bug = label ou tipo de bug, ou título começando com [BUG].',
+    labelsKicker: 'O que mais passou pelas suas mãos', labelsTitle: l => `${l} dominou o seu board.`, tasksUnit: 'tasks',
+    gitKicker: 'Enquanto isso, no git', gitTitle: 'commits seus', gitAdded: 'linhas adicionadas', gitRemoved: 'linhas removidas', gitRepos: n => `em ${n} repos`, gitStreak: 'dias seguidos com commit',
+    typesKicker: 'O que seus commits dizem', typesTitle: t => `Quase tudo <span class="it">${t}</span>.`, typesFoot: 'Pelos prefixos de conventional commits (feat:, fix:, …).',
+    TYPES: { feat: 'features', fix: 'correções', docs: 'docs', chore: 'chores', refactor: 'refactors', test: 'testes', ci: 'CI', perf: 'performance', build: 'build', style: 'estilo', revert: 'reverts', other: 'outros' },
+    langsKicker: 'Suas linguagens', langsTitle: l => `Você falou mais ${l}.`, langsFoot: 'Parcela das linhas alteradas, por extensão de arquivo.',
+    dayKicker: 'O seu maior dia', dayTitle: d => `${d} foi puxado.`, dayTasks: 'tasks fechadas num único dia.', dayCommits: 'commits num único dia.',
+    dayWeek: (d, n) => `é o seu dia mais produtivo: ${fmt(n)}`, dayStreak: 'semanas seguidas entregando alguma coisa',
+    clockKicker: 'Quando você trabalha', clockTitle: h => `Seus commits têm pico às ${h}h.`, night: 'dos commits entre 22h e 5h', weekend: 'dos commits no fim de semana',
+    speedKicker: 'Do início ao fim', days_: 'dias', speedBody: n => `é o tempo típico entre começar uma task e concluir. ${fmt(n)} começaram e terminaram <b>no mesmo dia</b>.`, longest: d => `A mais longa: ${d} dias em andamento`,
+    epicKicker: 'A maior task-mãe', epicBody: 'sub-tasks entregues por você em', teamsKicker: n => `Você passou por ${n} ${n === 1 ? 'board' : 'boards'}`,
+    claudeKicker: 'Enquanto isso, no terminal', claudeTitle: 'Você não trabalhou sozinho.', claudeSub: 'com o Claude Code trabalhando do seu lado.',
+    subagents: 'subagentes despachados', linesWritten: 'linhas de código escritas', claudeFoot: (s, m, d) => `${s}% das mensagens no ${m}.${d ? ` Histórico do Claude desde ${I18N.pt.date(d)}.` : ''}`,
+    togetherKicker: 'Tasks × git × Claude', togetherTitle: 'Quando o ticket encontra o terminal.',
+    perHour: 'tasks fechadas por hora de Claude', perTask: 'commits por task', taskHour: 'a hora em que você mais fecha task', claudeHour: 'a hora de pico com o Claude', prs: 'pull requests mergeados', commitsYear: `commits em ${YEAR}`,
+    personaKicker: `Sua personalidade de dev em ${YEAR}`, claudeSaw: p => ` No terminal, o Claude te leu como <b>${esc(p)}</b>.`, runnerUp: p => `Em segundo lugar: ${p}`,
+    LEGEND: [{ I: 'Integra', B: 'Bugs', M: 'Mantém', F: 'Features' }, { S: 'Fatia', W: 'Inteiro' }, { R: 'Rápido', P: 'Paciente' }, { D: 'Delega', N: 'Notívago', S: 'Solo' }],
+    outroTitle: 'Foi um ano e tanto.', outroSub: parts => parts.join(', ').replace(/, ([^,]*)$/, ' e $1') + '.', outroEnd: `Que venha ${YEAR + 1}.`,
+    oTasks: n => `${fmt(n)} tasks`, oCommits: n => `${fmt(n)} commits`, oHours: n => `${fmt(n)} horas com o Claude`,
+    cardKicker: `Seu ${YEAR} num card`, save: 'Baixar card', replay: 'Ver de novo', cardFoot: 'O card só tem números. Sem título de task, sem nome de repo: pode postar.',
+    cardTitle1: `Meu ${YEAR}`, cardTitle2: 'entregue', cardPersona: 'PERSONALIDADE DE DEV', cardBrand: 'TASKS + GIT + CLAUDE CODE',
+    cTasks: 'Tasks fechadas', cSplit: 'Tasks · Sub-tasks', cBugs: 'Bugs corrigidos', cCommits: 'Commits', cBusiest: 'Mês mais intenso', cHours: 'Horas com Claude', cLines: 'Linhas alteradas', cCode: 'Código', cRepos: 'Repos',
+    file: `meu-${YEAR}-dev-wrapped.png`,
+    PERSONA: {
+      integrator: ['O Integrador', 'Se existe uma API, você liga ela em algum lugar.', 'Integração foi o que mais passou pelas suas mãos: uma plataforma atrás da outra, até o dado chegar inteiro do outro lado.'],
+      cleaner: ['O Faxineiro do Legado', 'Você paga a dívida que ninguém queria tocar.', 'Refactors, chores e dívida técnica: você deixou o código melhor do que encontrou.'],
+      builder: ['O Construtor', 'Coisa nova, entregue.', 'A maior parte do seu ano foi construindo features novas, do ticket até produção.'],
+      nightOwl: ['A Coruja', 'Seus melhores commits saem depois que escurece.', 'Uma boa fatia dos seus commits caiu entre 22h e 5h.'],
+      weekender: ['O Guerreiro de Fim de Semana', 'Sábado é só uma segunda mais calma.', 'Uma parte real do seu ano saiu no fim de semana.'],
+      slicer: ['O Fatiador', 'Problema grande, sub-task pequena.', 'Mais da metade do que você entregou foram sub-tasks: você quebra o trabalho antes de construir.'],
+      shipper: ['O Entregador', 'Constante, toda semana.', 'Você entregou o ano inteiro, sem drama e sem buraco.'],
+    },
+  },
+};
+Object.assign(I18N.en, {
+  ring: `dev wrapped ${YEAR} · your year in code · dev wrapped ${YEAR} · tickets, commits & claude ·`,
+  coverKicker: n => n ? `${n}, this is` : 'This is', coverTitle: `Your ${YEAR}<br>Dev<br>Wrapped`,
+  youSpent: 'You spent', hoursWithClaude: 'hours with Claude Code.',
+  fullDays: h => h >= 48 ? `That's ${fmt(Math.round(h / 24))} full days.` : h >= 8 ? `That's ${Math.round(h / 8)} full workdays.` : 'A solid start.',
+  claudeExtra: (s, l) => `Along the way it dispatched <b>${fmt(s)} subagents</b> and wrote <b>${short(l)} lines</b> of code.`,
+  repoTease1: 'Out of every repo you touched this year,', repoTease2: 'one was home.',
+  topRepo: 'Your top repo', repoShare: (p, n) => `${p} of your commits landed in ${esc(n)}.`, lineup: 'The rest of your lineup',
+  receiptsKicker: 'The receipts', receiptsTitle: 'We counted the little things too.',
+  R: {
+    sameDay: ['tasks started and closed the same day', 'Blink and it shipped.'],
+    urgentBugs: ['urgent bugs squashed', 'Nobody got paged.'],
+    night: ['commits after 10pm', 'The bugs come out at night.'],
+    weekend: ['commits on weekends', 'Saturday is a weekday too.'],
+    prs: ['pull requests merged', 'Out the door.'],
+    reverts: ['reverts', 'Ctrl+Z, but in production.'],
+    subagents: ['subagents put to work', 'Your own little team.'],
+    streak: ['days in a row with a commit', 'Don’t break the chain.'],
+    subs: ['sub-tasks shipped', 'Divide and conquer.'],
+    docs: ['docs commits', 'Future you says thanks.'],
+    files: ['files touched', 'Few corners left unvisited.'],
+  },
+  pTease1: 'One more thing.', pTease2: 'We figured out your dev personality.',
+  TRAITS: { bug: 'Bug fixer', feat: 'Builder', night: 'Night owl', deleg: 'Delegator', slice: 'Slicer', maint: 'Maintainer' },
+  cardKicker: `Your ${YEAR} Dev Wrapped`, save: 'Save image', share: 'Share', replay: 'Replay',
+  cardYear: n => n ? `${n}'s year` : 'My year', cardYear2: 'in code', cardPersona: 'MY DEV PERSONALITY',
+  colLangs: 'TOP LANGUAGES', colLabels: 'TOP LABELS', colTypes: 'TOP COMMIT TYPES', colBoards: 'TOP BOARDS',
+  sTasks: 'tasks closed', sCommits: 'commits', sHours: 'hours with Claude', sBugs: 'bugs fixed', sLines: 'lines changed', sDays: 'days with a commit', sPrs: 'PRs merged',
+  busiest: 'BUSIEST MONTH', shareText: `My ${YEAR} Dev Wrapped`,
+});
+Object.assign(I18N.pt, {
+  ring: `dev wrapped ${YEAR} · seu ano em código · dev wrapped ${YEAR} · tickets, commits & claude ·`,
+  coverKicker: n => n ? `${n}, este é o` : 'Este é o', coverTitle: `Seu ${YEAR}<br>Dev<br>Wrapped`,
+  youSpent: 'Você passou', hoursWithClaude: 'horas com o Claude Code.',
+  fullDays: h => h >= 48 ? `Isso dá ${fmt(Math.round(h / 24))} dias inteiros.` : h >= 8 ? `Isso dá ${Math.round(h / 8)} dias úteis.` : 'Um bom começo.',
+  claudeExtra: (s, l) => `No caminho, ele despachou <b>${fmt(s)} subagentes</b> e escreveu <b>${short(l)} linhas</b> de código.`,
+  repoTease1: 'De todos os repos que você mexeu este ano,', repoTease2: 'um foi a sua casa.',
+  topRepo: 'Seu repo nº 1', repoShare: (p, n) => `${p} dos seus commits caíram no ${esc(n)}.`, lineup: 'O resto da sua lista',
+  receiptsKicker: 'Os recibos', receiptsTitle: 'A gente contou os detalhes também.',
+  R: {
+    sameDay: ['tasks começadas e fechadas no mesmo dia', 'Piscou, entregou.'],
+    urgentBugs: ['bugs urgentes esmagados', 'Ninguém foi acordado.'],
+    night: ['commits depois das 22h', 'Os bugs saem à noite.'],
+    weekend: ['commits no fim de semana', 'Sábado também é dia útil.'],
+    prs: ['pull requests mergeados', 'Porta afora.'],
+    reverts: ['reverts', 'Ctrl+Z, só que em produção.'],
+    subagents: ['subagentes no trabalho', 'Seu timezinho particular.'],
+    streak: ['dias seguidos com commit', 'Não quebre a corrente.'],
+    subs: ['sub-tasks entregues', 'Dividir para conquistar.'],
+    docs: ['commits de docs', 'O você do futuro agradece.'],
+    files: ['arquivos tocados', 'Sobrou pouco canto sem visita.'],
+  },
+  pTease1: 'Só mais uma coisa.', pTease2: 'A gente descobriu sua personalidade de dev.',
+  TRAITS: { bug: 'Caça-bugs', feat: 'Construtor', night: 'Coruja', deleg: 'Delega', slice: 'Fatiador', maint: 'Manutenção' },
+  cardKicker: `Seu ${YEAR} Dev Wrapped`, save: 'Salvar imagem', share: 'Compartilhar', replay: 'Ver de novo',
+  cardYear: n => n ? `O ano de ${n}` : 'Meu ano', cardYear2: 'em código', cardPersona: 'MINHA PERSONALIDADE DE DEV',
+  colLangs: 'TOP LINGUAGENS', colLabels: 'TOP LABELS', colTypes: 'TOP TIPOS DE COMMIT', colBoards: 'TOP BOARDS',
+  sTasks: 'tasks fechadas', sCommits: 'commits', sHours: 'horas com Claude', sBugs: 'bugs corrigidos', sLines: 'linhas alteradas', sDays: 'dias com commit', sPrs: 'PRs mergeados',
+  busiest: 'MÊS MAIS INTENSO', shareText: `Meu ${YEAR} Dev Wrapped`,
+});
+const bigSize = (str, max = 46) => Math.min(max, 150 / Math.max(1, String(str).length));
+const pct = x => { const p = x * 100; return p >= 10 ? Math.round(p) + '%' : p >= 1 ? dec(p.toFixed(1).replace(/\.0$/, '')) + '%' : '<1%'; };
+const L = I18N[LANG];
+document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'en';
+document.title = L.title;
+
+/* Theme palette (from claude-wrapped, MIT, Nate Herk). */
+const P = {
+  cream:  {bg:'#F3EEE3', fg:'#161412', ac:'#E2653A'},
+  orange: {bg:'#E2653A', fg:'#FFF6EA', ac:'#161412'},
+  ink:    {bg:'#161412', fg:'#F3EEE3', ac:'#C8F43A'},
+  violet: {bg:'#6C4BFF', fg:'#FFF8EE', ac:'#C8F43A'},
+  pink:   {bg:'#FF7AB8', fg:'#161412', ac:'#161412'},
+  lime:   {bg:'#C8F43A', fg:'#161412', ac:'#6C4BFF'},
+  sky:    {bg:'#55C6F5', fg:'#161412', ac:'#E2653A'},
+  forest: {bg:'#0F3B2D', fg:'#A3F0C4', ac:'#FFC53D'},
+  sun:    {bg:'#FFC53D', fg:'#161412', ac:'#6C4BFF'},
+  night:  {bg:'#1A1240', fg:'#F3EEE3', ac:'#FF7AB8'},
+};
+
+/* Decorative cut-paper shapes (pattern adapted from claude-wrapped, MIT, Nate Herk). */
+function shapes(list) {
+  return `<div class="shapes">${list.map(s => {
+    const st = `left:${s.x}cqw;top:${s.y}cqh;width:${s.w}cqw;height:${s.w}cqw;--t:${s.t||14}s;--dx:${s.dx||3}cqw;--dy:${s.dy||-4}cqw;--rot:${s.r||18}deg;opacity:${s.o??1}`;
+    let svg = '';
+    if (s.k === 'circle') svg = `<circle cx="50" cy="50" r="50" fill="${s.c}"/>`;
+    if (s.k === 'ring') svg = `<circle cx="50" cy="50" r="42" fill="none" stroke="${s.c}" stroke-width="12"/>`;
+    if (s.k === 'half') svg = `<path d="M0 50a50 50 0 0 1 100 0z" fill="${s.c}"/>`;
+    if (s.k === 'star') { let d=''; for(let i=0;i<24;i++){const r=i%2?26:50,a=i*Math.PI/12; d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1);} svg = `<path d="${d}z" fill="${s.c}"/>`; }
+    if (s.k === 'flower') { let d=''; for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,r=38+12*Math.sin(a*8); d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1);} svg = `<path d="${d}z" fill="${s.c}"/>`; }
+    if (s.k === 'wave') svg = `<path d="M0 50 Q12.5 20 25 50 T50 50 T75 50 T100 50" fill="none" stroke="${s.c}" stroke-width="9" stroke-linecap="round"/>`;
+    if (s.k === 'stripes') svg = [0,1,2,3,4].map(i=>`<rect x="0" y="${i*20}" width="100" height="10" rx="5" fill="${s.c}"/>`).join('');
+    if (s.k === 'arch') svg = `<path d="M10 100V50a40 40 0 0 1 80 0v50h-22V50a18 18 0 0 0-36 0v50z" fill="${s.c}"/>`;
+    if (s.k === 'squiggle') svg = `<path d="M2 50q12-30 24 0t24 0 24 0 24 0" fill="none" stroke="${s.c}" stroke-width="8" stroke-linecap="round"/>`;
+    if (s.k === 'grid') svg = Array.from({length:25},(_,i)=>`<circle cx="${10+(i%5)*20}" cy="${10+Math.floor(i/5)*20}" r="4" fill="${s.c}"/>`).join('');
+    if (s.k === 'blob') svg = `<path d="M50 4c20 0 42 12 44 34s-10 30-6 46-24 18-40 12S8 98 6 76 0 50 12 30 30 4 50 4z" fill="${s.c}"/>`;
+    return `<div class="shape" style="${st}"><svg viewBox="0 0 100 100" width="100%" height="100%">${svg}</svg></div>`;
+  }).join('')}</div>`;
+}
+
+/* Live-generated soundtrack (engine adapted from claude-wrapped, MIT, Nate Herk). */
+const Music = (() => {
+  let ctx, master, comp, verbIn, delayIn, noise, timer, step = 0, nextT = 0, energy = 0, muted = MUTED_START, started = false;
+  const BPM = 118, SPB = 60 / BPM / 4, VOL = 0.5;
+  const f = n => 440 * Math.pow(2, (n - 69) / 12);
+  const CH = [[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,65]];
+  const BASS = [45,41,36,43];
+  function init() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ctx = new AC();
+    comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+    master = ctx.createGain(); master.gain.value = 0; master.connect(comp); comp.connect(ctx.destination);
+    const conv = ctx.createConvolver(); const len = ctx.sampleRate * 2.4; const ib = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ib.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 3); }
+    conv.buffer = ib; verbIn = ctx.createGain(); const vg = ctx.createGain(); vg.gain.value = .3; verbIn.connect(conv); conv.connect(vg); vg.connect(master);
+    const dl = ctx.createDelay(1); dl.delayTime.value = SPB * 3; const fb = ctx.createGain(); fb.gain.value = .3; const dg = ctx.createGain(); dg.gain.value = .2;
+    delayIn = ctx.createGain(); delayIn.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dg); dg.connect(master);
+    noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random()*2-1;
+    return true;
+  }
+  const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  const noiseSrc = (t, dur) => { const s = ctx.createBufferSource(); s.buffer = noise; s.start(t, Math.random()); s.stop(t + dur); return s; };
+  function kick(t, v = 1, long = 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + .13 + long*.2); env(g, t, .003, .9*v, .32 + long); o.connect(g); g.connect(master); o.start(t); o.stop(t + .5 + long); }
+  function clap(t) { const s = noiseSrc(t, .3), bp = ctx.createBiquadFilter(), g = ctx.createGain(); bp.type='bandpass'; bp.frequency.value=1600; bp.Q.value=.9; env(g, t, .002, .35, .16); s.connect(bp); bp.connect(g); g.connect(master); g.connect(verbIn); }
+  function hat(t, v = 1) { const s = noiseSrc(t, .1), hp = ctx.createBiquadFilter(), g = ctx.createGain(); hp.type='highpass'; hp.frequency.value=7500; env(g, t, .001, .12*v, .045); s.connect(hp); hp.connect(g); g.connect(master); }
+  function bass(t, n, dur) { const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type='sawtooth'; o.frequency.value=f(n); lp.type='lowpass'; lp.frequency.setValueAtTime(1300,t); lp.frequency.exponentialRampToValueAtTime(380,t+dur); env(g, t, .006, .2, dur); o.connect(lp); lp.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.05); }
+  function pad(t, notes, dur, cut) { const lp = ctx.createBiquadFilter(), g = ctx.createGain(); lp.type='lowpass'; lp.frequency.value=cut; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+.7); g.gain.setValueAtTime(.06,t+dur-.3); g.gain.exponentialRampToValueAtTime(0.0001,t+dur+.6); lp.connect(g); g.connect(master); g.connect(verbIn);
+    notes.forEach(n => [-7, 7].forEach(dc => { const o = ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=f(n); o.detune.value=dc; o.connect(lp); o.start(t); o.stop(t+dur+.7); })); }
+  function pluck(t, n, v = 1) { const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type='triangle'; o.frequency.value=f(n); lp.type='lowpass'; lp.frequency.setValueAtTime(4200,t); lp.frequency.exponentialRampToValueAtTime(700,t+.25); env(g, t, .004, .11*v, .26); o.connect(lp); lp.connect(g); g.connect(master); g.connect(delayIn); o.start(t); o.stop(t+.35); }
+  function bell(t, n, v = 1) { [1, 2.01, 3.98].forEach((m, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f(n)*m; env(g, t, .004, (.07/(i+1))*v, 1.4/(i+1)); o.connect(g); g.connect(master); g.connect(verbIn); o.start(t); o.stop(t+1.6); }); }
+  function schedule(s, t) {
+    const bar = Math.floor(s/16) % 4, i = s % 16, E = energy;
+    if (E <= 0) return;
+    if (i === 0) pad(t, CH[bar], 16*SPB, 500 + E*650);
+    if (i % 2 === 0) { const ch = CH[bar]; pluck(t, ch[(i/2) % ch.length] + 12, E >= 3 ? .9 : .55); }
+    if (E >= 2 && (i === 0 || i === 8 || (E >= 3 && (i === 4 || i === 12)))) kick(t);
+    if (E >= 3 && (i === 4 || i === 12)) clap(t);
+    if (E >= 2 && i % 4 === 2) hat(t);
+    if (E >= 4 && i % 2 === 1) hat(t, .45);
+    if (E >= 2 && [0,3,6,8,11,14].includes(i)) bass(t, BASS[bar], SPB*1.7);
+  }
+  function tick() { if (!ctx) return; while (nextT < ctx.currentTime + .14) { schedule(step, nextT); nextT += SPB; step++; } }
+  return {
+    get muted() { return muted; },
+    start() { if (!started) { if (!init()) return; started = true; nextT = ctx.currentTime + .08; timer = setInterval(tick, 25); } ctx.resume(); this.applyVol(); },
+    applyVol() { if (!ctx) return; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(muted ? 0 : VOL, t + .4); },
+    toggle() { muted = !muted; if (muted) this.applyVol(); else this.start(); return muted; },
+    suspend() { ctx && ctx.suspend(); }, resume() { ctx && started && ctx.resume(); },
+    setEnergy(e) { energy = e; },
+    impact() { if (!ctx) return; const t = ctx.currentTime + .02; kick(t, 1.3, .8); [69,72,76,81].forEach((n, i) => bell(t + i*.07, n, .9)); step = Math.ceil(step/16)*16; nextT = Math.max(nextT, t + .05); },
+    riser(dur) { if (!ctx) return; const t = ctx.currentTime + .02; const s = noiseSrc(t, dur), bp = ctx.createBiquadFilter(), g = ctx.createGain(); bp.type='bandpass'; bp.Q.value=3; bp.frequency.setValueAtTime(300,t); bp.frequency.exponentialRampToValueAtTime(6000,t+dur); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(.22,t+dur); g.gain.linearRampToValueAtTime(0,t+dur+.05); s.connect(bp); bp.connect(g); g.connect(master);
+      for (let k = 0; k < dur / .25; k++) { const tt = t + dur - (k * k * .02 + k * .05); if (tt > t) hat(tt, .6); } },
+    tap() { if (!ctx || muted) return; const t = ctx.currentTime; const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 1800; env(g, t, .001, .03, .03); o.connect(g); g.connect(master); o.start(t); o.stop(t + .06); },
+    sparkle() { if (!ctx) return; const t = ctx.currentTime + .02; [76,79,83,88].forEach((n,i) => bell(t + i*.09, n, .7)); },
+  };
+})();
+
+/* ============================== slides ============================== */
+const S = [];
+const add = o => S.push(Object.assign({ dur: 7500, energy: 2 }, o));
+const QUIZ = K ? { answer: K.total, q: L.quizTasks, note: L.quizNoteTasks } : G ? { answer: G.commits, q: L.quizCommits, note: L.quizNoteCommits } : C ? { answer: C.hours, q: L.quizHours, note: L.quizNoteHours } : null;
+const opts = QUIZ ? [Math.round(QUIZ.answer * .55), QUIZ.answer, Math.round(QUIZ.answer * 1.7)].sort(() => Math.random() - .5) : [];
+const tile = (bg, fg, big, label, extra = '') => `<div class="tile" style="background:${bg};color:${fg}"><b ${extra}>${big}</b><span>${label}</span></div>`;
+const rows = (list, unit, d0 = .4) => `<div class="rank">${list.map((l, i) => `<div class="row slideL" style="--d:${d0 + i * .16}s"><div class="n">${i + 1}</div><div class="t"><b>${esc(l.name)}</b><small>${unit(l)}</small></div></div>`).join('')}</div>`;
+
+add({ id: 'cover', theme: 'cream', dur: 0, energy: 0, html: () => `
+  <svg class="ring" viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs>
+  <text fill="#E2653A"><textPath href="#cp">${esc(L.ring)}</textPath></text></svg>
+  ${shapes([{k:'flower',x:-18,y:68,w:56,c:'#E2653A',t:18},{k:'circle',x:72,y:3,w:32,c:'#6C4BFF',t:12}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${esc(L.coverKicker(D.name))}</div>
+    <div class="h1 a mt1" style="--d:.2s;font-size:19cqw">${L.coverTitle}</div>
+    <div class="body a mt2" style="--d:.45s;max-width:70cqw">${L.coverBody}</div>
+    <div class="spacer"></div>
+    <div class="a" style="--d:.7s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>${L.start}</button></div>
+    <div class="small a mt2" style="--d:.9s">${L.coverFoot}</div>
+  </div>` });
+
+add({ id: 'intro', theme: 'orange', dur: 6000, energy: 1, html: () => `
+  ${shapes([{k:'circle',x:58,y:-6,w:66,c:'#FF8E5E',t:16},{k:'star',x:-10,y:72,w:44,c:'#161412',t:20,r:60},{k:'stripes',x:70,y:76,w:30,c:'#FFF6EA',o:.5}])}
+  <div class="content" style="justify-content:center">
+    <div class="h1 a" style="--d:.15s">${L.introTitle}</div>
+    <div class="h3 a mt3" style="--d:1.3s">${L.introSub}</div>
+  </div>` });
+
+if (QUIZ) add({ id: 'quiz', theme: 'violet', dur: 0, energy: 1, quiz: true, html: () => `
+  ${shapes([{k:'ring',x:72,y:-6,w:36,c:'#C8F43A',t:12}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.quizKicker}</div>
+    <div class="h2 a mt1" style="--d:.2s">${QUIZ.q}</div>
+    <div class="spacer"></div>
+    <div class="opts a" style="--d:.5s">${opts.map(o => `<button class="opt" data-v="${o}">${fmt(o)}</button>`).join('')}</div>
+    <div class="small a mt2" id="quizMsg" style="--d:.7s">${QUIZ.note}</div>
+  </div>` });
+
+if (K) add({ id: 'tasks', theme: 'lime', energy: 3, impact: true, html: () => `
+  ${shapes([{k:'star',x:64,y:30,w:40,c:'#6C4BFF',t:16,r:120}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.totalKicker}</div>
+    <div class="big pop mt2" style="--d:.3s" data-count="${K.total}">0</div>
+    <div class="h3 a mt1" style="--d:.6s">${L.totalSub}</div>
+    <div class="spacer"></div>
+    ${K.subs ? `<div class="split a" style="--d:1.1s">
+      <div style="flex:${K.total - K.subs};background:#161412;color:#C8F43A">${fmt(K.total - K.subs)}<small>${L.issues}</small></div>
+      <div style="flex:${K.subs};background:#6C4BFF;color:#fff">${fmt(K.subs)}<small>${L.subs}</small></div>
+    </div>` : ''}
+    <div class="body a mt2" style="--d:1.5s">${L.totalBody(K.parents, K.activeWeeks, K.sources.map(s => s.name))}</div>
+  </div>` });
+
+if (K || G) {
+  const bars = K ? K.months : G.months, line = K && G ? G.months : null;
+  const busy = (G ? G.months : K.months), bi = busy.indexOf(Math.max(...busy));
+  const maxB = Math.max(...bars, 1), maxL = line ? Math.max(...line, 1) : 1;
+  const pts = line ? line.map((v, i) => `${(i + .5) / 12 * 100},${100 - v / maxL * 100}`).join(' L') : '';
+  const pre = D.cross.preTrackerCommits;
+  add({ id: 'timeline', theme: 'ink', dur: 9500, html: () => `
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.tlKicker}</div>
+    <div class="h2 a mt1" style="--d:.2s">${L.tlTitle(cap(L.months[bi]))}</div>
+    <div class="body a mt1" style="--d:.4s;opacity:.85">${L.tlBody(G ? G.months[bi] : null, K ? K.months[bi] : null)}</div>
+    <div class="spacer"></div>
+    <div class="chart a" style="--d:.5s">
+      ${bars.map((v, i) => `<div class="col"><small>${v || ''}</small><i style="height:${Math.max(v / maxB * 100, 1.5)}%;background:${i === bi ? '#C8F43A' : '#3a3632'};--d:${.6 + i * .06}s"></i><em>${L.mshort[i]}</em></div>`).join('')}
+      ${line ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="line" d="M${pts}" stroke="#E2653A"/></svg>` : ''}
+    </div>
+    <div class="legend a mt2" style="--d:1s"><span><i style="background:#C8F43A"></i>${K ? L.tlLegendTasks : L.tlLegendCommits}</span>${line ? `<span><i style="background:#E2653A"></i>${L.tlLegendCommits}</span>` : ''}</div>
+    ${K && G && pre > 0 ? `<div class="foot a" style="--d:1.2s">${L.tlFoot(L.date(K.firstDay), pre)}</div>` : ''}
+  </div>` });
+}
+
+if (K && K.bugs) add({ id: 'bugs', theme: 'pink', energy: 3, html: () => `
+  ${shapes([{k:'flower',x:60,y:56,w:56,c:'#E2653A',t:16},{k:'stripes',x:-8,y:6,w:28,c:'#161412',o:.2}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.bugsKicker}</div>
+    <div class="big pop mt2" style="--d:.3s" data-count="${K.bugs}">0</div>
+    <div class="h2 a mt1" style="--d:.6s">${L.bugsTitle}</div>
+    <div class="body a mt2" style="--d:1s">${L.bugsBody(K.urgentBugs)}</div>
+    <div class="spacer"></div>
+    <div class="tiles a" style="--d:1.4s">${tile('#161412', '#F3EEE3', fmt(K.maintenance), L.debt)}${tile('#F3EEE3', '#161412', fmt(K.urgent + K.high), L.hiprio)}</div>
+    <div class="foot a" style="--d:1.6s">${L.bugsFoot}</div>
+  </div>` });
+
+if (K && K.labels.length >= 2) add({ id: 'labels', theme: 'sun', html: () => `
+  ${shapes([{k:'half',x:62,y:74,w:46,c:'#E2653A',t:14}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.labelsKicker}</div>
+    <div class="h2 a mt1" style="--d:.2s">${esc(L.labelsTitle(K.labels[0].name))}</div>
+    <div class="spacer"></div>
+    ${rows(K.labels, l => `${fmt(l.n)} ${L.tasksUnit}`)}
+  </div>` });
+
+if (G) add({ id: 'git', theme: 'sky', energy: 3, impact: !K, html: () => `
+  ${shapes([{k:'circle',x:66,y:-4,w:44,c:'#FFF6EA',o:.5,t:14}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.gitKicker}</div>
+    <div class="big pop mt2" style="--d:.3s" data-count="${G.commits}">0</div>
+    <div class="h3 a mt1" style="--d:.6s">${L.gitTitle} ${esc(L.gitRepos(G.repoCount))}.</div>
+    <div class="spacer"></div>
+    <div class="tiles a" style="--d:1s">
+      ${tile('#161412', '#C8F43A', '+' + short(G.added), `<span style="color:#F3EEE3">${L.gitAdded}</span>`)}
+      ${tile('#FF7AB8', '#161412', '−' + short(G.removed), L.gitRemoved)}
+    </div>
+  </div>` });
+
+if (G && G.repos.length > 1) {
+  const top = G.repos[0], others = G.repos.slice(1, 5), lead = top.n;
+  add({ id: 'repo-tease', theme: 'night', dur: 3800, energy: 2, riser: true, html: () => `
+    ${shapes([{k:'ring',x:10,y:30,w:80,c:'#FF7AB8',t:8,o:.6},{k:'ring',x:24,y:38,w:52,c:'#6C4BFF',t:10,o:.8}])}
+    <div class="content" style="justify-content:center;text-align:center">
+      <div class="h2 a" style="--d:.1s">${L.repoTease1}</div>
+      <div class="h2 a mt2" style="--d:1.2s;color:#FF7AB8">${L.repoTease2}</div>
+    </div>` });
+  add({ id: 'top-repo', theme: 'sun', dur: 9000, energy: 4, impact: true, html: () => `
+    ${shapes([{k:'star',x:46,y:4,w:66,c:'#FFFFFF',t:26,r:120,o:.55},{k:'circle',x:-16,y:44,w:34,c:'#6C4BFF'}])}
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">${L.topRepo}</div>
+      <div class="big pop" style="--d:.25s;font-size:${bigSize(top.name.split(/[-_]/).reduce((a, w) => w.length > a.length ? w : a, ''), 30)}cqw;margin-top:4cqw;line-height:.86;word-break:break-word">${top.name.split(/(?<=[-_])/).map(esc).join('<br>')}</div>
+      <div class="h3 a mt2" style="--d:.8s">${L.repoShare(pct(top.n / G.commits), top.name)}</div>
+      <div class="spacer"></div>
+      <div class="kicker a" style="--d:1.4s">${L.lineup}</div>
+      <div class="rank mt1">${others.map((r, i) => `<div class="barrow a" style="--d:${1.5 + i * .15}s"><span class="lab">${i + 2}. ${esc(r.name)}</span><span class="track" style="background:rgba(22,20,18,.1)"><span class="fill" style="--d:${1.7 + i * .15}s;width:${Math.max(4, r.n / lead * 100)}%;background:#161412"></span></span><span class="val">${fmt(r.n)}</span></div>`).join('')}</div>
+    </div>` });
+}
+
+const cc = G ? G.types.filter(t => t.name !== 'other') : [];
+if (G && cc.reduce((a, t) => a + t.n, 0) / G.commits >= 0.3) add({ id: 'types', theme: 'forest', html: () => {
+  const max = cc[0].n;
+  return `
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.typesKicker}</div>
+    <div class="h2 a mt1" style="--d:.2s">${L.typesTitle(L.TYPES[cc[0].name] || cc[0].name)}</div>
+    <div class="spacer"></div>
+    <div class="rank">${cc.slice(0, 6).map((t, i) => `<div class="slideL" style="--d:${.4 + i * .14}s"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:5cqw"><span>${esc(L.TYPES[t.name] || t.name)}</span><span class="small" style="opacity:1">${fmt(t.n)}</span></div><div style="height:3cqw;border-radius:2cqw;background:rgba(163,240,196,.18);margin-top:1cqw"><div style="height:100%;width:${t.n / max * 100}%;border-radius:2cqw;background:${['#FFC53D','#A3F0C4','#FF7AB8','#55C6F5','#C8F43A','#E2653A'][i]}"></div></div></div>`).join('')}</div>
+    <div class="foot a" style="--d:1.4s">${L.typesFoot}</div>
+  </div>`; } });
+
+if (G && G.langs.length) add({ id: 'langs', theme: 'violet', html: () => `
+  ${shapes([{k:'star',x:68,y:-4,w:34,c:'#C8F43A',t:16}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.langsKicker}</div>
+    <div class="h2 a mt1" style="--d:.2s">${esc(L.langsTitle(G.langs[0].name))}</div>
+    <div class="spacer"></div>
+    ${rows(G.langs, l => `${Math.round(l.share * 100)}%`)}
+    <div class="foot a" style="--d:1.4s">${L.langsFoot}</div>
+  </div>` });
+
+if (K || G) add({ id: 'day', theme: 'night', html: () => {
+  const fromTasks = !!K, day = fromTasks ? K.bestDay : G.bestDay, n = fromTasks ? K.bestDayN : G.bestDayN;
+  const wd = fromTasks ? K.weekdays : G.weekdays, wi = wd.indexOf(Math.max(...wd));
+  return `
+  ${shapes([{k:'circle',x:72,y:46,w:34,c:'#FF7AB8',t:14}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.dayKicker}</div>
+    <div class="h2 a mt1" style="--d:.2s">${L.dayTitle(L.date(day))}</div>
+    <div class="big pop mt2" style="--d:.5s">${fmt(n)}</div>
+    <div class="h3 a" style="--d:.8s">${fromTasks ? L.dayTasks : L.dayCommits}</div>
+    <div class="spacer"></div>
+    <div class="tiles a" style="--d:1.2s">
+      ${tile('#FF7AB8', '#161412', cap(L.days[wi]), L.dayWeek(L.days[wi], wd[wi]), 'style="font-size:8.4cqw"')}
+      ${fromTasks ? tile('#C8F43A', '#161412', K.weekStreak, L.dayStreak) : tile('#C8F43A', '#161412', G.longestStreak, L.gitStreak)}
+    </div>
+  </div>`; } });
+
+if (G) add({ id: 'clock', theme: 'cream', html: () => {
+  const max = Math.max(...G.hours, 1);
+  return `
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.clockKicker}</div>
+    <div class="h2 a mt1" style="--d:.2s">${L.clockTitle(G.peakHour)}</div>
+    <div class="spacer"></div>
+    <div class="chart a" style="--d:.4s;height:48cqw;grid-template-columns:repeat(24,1fr);gap:.6cqw">${G.hours.map((v, h) => `<div class="col"><i style="height:${Math.max(v / max * 100, 1.5)}%;background:${h === G.peakHour ? '#E2653A' : h >= 22 || h < 5 ? '#6C4BFF' : '#161412'};--d:${.5 + h * .03}s"></i><em>${h % 6 === 0 ? h + 'h' : ''}</em></div>`).join('')}</div>
+    <div class="tiles a mt3" style="--d:1s">
+      ${tile('#6C4BFF', '#FFF8EE', Math.round(G.nightShare * 100) + '%', L.night)}
+      ${tile('#E2653A', '#FFF6EA', Math.round(G.weekendShare * 100) + '%', L.weekend)}
+    </div>
+  </div>`; } });
+
+if (K && K.medianCycleDays != null) add({ id: 'speed', theme: 'forest', html: () => `
+  ${shapes([{k:'squiggle',x:-6,y:80,w:90,c:'#FFC53D',t:9,dx:5,dy:1,r:2}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.speedKicker}</div>
+    <div class="big pop mt2" style="--d:.3s;font-size:26cqw">${dec(K.medianCycleDays)}<span style="font-size:.4em;margin-left:2cqw;letter-spacing:-.02em">${L.days_}</span></div>
+    <div class="body a mt2" style="--d:.7s">${L.speedBody(K.sameDay)}</div>
+    <div class="spacer"></div>
+    ${K.longest ? `<div class="tile a" style="--d:1.2s;background:#A3F0C4;color:#0F3B2D;min-height:0"><span class="small" style="opacity:.8">${L.longest(K.longest.days)}</span><b style="font-size:6.4cqw;letter-spacing:-.03em">${esc(K.longest.title)}</b></div>` : ''}
+  </div>` });
+
+if (K && (K.epic || K.teams.length > 1)) add({ id: 'epic', theme: 'cream', html: () => `
+  ${shapes([{k:'flower',x:68,y:-6,w:40,c:'#6C4BFF',t:16}])}
+  <div class="content">
+    ${K.epic ? `<div class="kicker a" style="--d:.1s">${L.epicKicker}</div>
+    <div class="big pop mt2" style="--d:.2s;font-size:24cqw;color:#E2653A">${K.epic.n}</div>
+    <div class="body a" style="--d:.4s">${L.epicBody}</div>
+    <div class="h3 a mt1" style="--d:.5s">${esc(K.epic.title)}</div>` : ''}
+    <div class="spacer"></div>
+    ${K.teams.length > 1 ? `<div class="kicker a" style="--d:.8s">${L.teamsKicker(K.teams.length)}</div>
+    <div class="mt1">${rows(K.teams.slice(0, 4), t => `${fmt(t.n)} ${L.tasksUnit}`, 1)}</div>` : ''}
+  </div>` });
+
+if (C) add({ id: 'claude', theme: 'pink', dur: 8500, energy: 3, impact: true, html: () => `
+  ${shapes([{k:'circle',x:30,y:26,w:100,c:'#FF9ECB',t:16},{k:'star',x:74,y:13,w:20,c:'#161412',r:90}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.claudeKicker}</div>
+    <div class="spacer"></div>
+    <div class="h2 a" style="--d:.2s">${L.youSpent}</div>
+    <div class="big a" style="--d:.35s;font-size:${bigSize(fmt(C.hours))}cqw" data-count="${C.hours}">0</div>
+    <div class="h2 a" style="--d:.5s">${L.hoursWithClaude}</div>
+    <div class="spacer"></div>
+    <div class="h3 a" style="--d:1.6s">${L.fullDays(C.hours)}</div>
+    <div class="body a mt2" style="--d:2.2s">${L.claudeExtra(C.subagents, C.lines)}</div>
+    ${C.model ? `<div class="foot a" style="--d:2.4s">${esc(L.claudeFoot(C.modelShare, C.model, C.partial ? C.since : null))}</div>` : ''}
+  </div>` });
+
+if (C && (K || G)) add({ id: 'together', theme: 'lime', html: () => {
+  const t = [];
+  if (D.cross.tasksPerHour != null) t.push(tile('#161412', '#C8F43A', dec(D.cross.tasksPerHour), `<span style="color:#F3EEE3">${L.perHour}</span>`));
+  if (G) t.push(tile('#6C4BFF', '#fff', fmt(G.commits), L.commitsYear));
+  if (D.prs) t.push(tile('#55C6F5', '#161412', fmt(D.prs), L.prs));
+  if (D.cross.commitsPerTask != null && t.length < 4) t.push(tile('#FFC53D', '#161412', dec(D.cross.commitsPerTask), L.perTask));
+  if (K && t.length < 4) t.push(tile('#F3EEE3', '#161412', K.peakHour + 'h', L.taskHour));
+  if (C.peakHour != null && t.length < 4) t.push(tile('#E2653A', '#FFF6EA', C.peakHour + 'h', L.claudeHour));
+  return `
+  ${shapes([{k:'ring',x:-14,y:46,w:44,c:'#6C4BFF',t:12},{k:'star',x:66,y:30,w:30,c:'#161412',t:18}])}
+  <div class="content">
+    <div class="kicker a" style="--d:.1s">${L.togetherKicker}</div>
+    <div class="h2 a mt1" style="--d:.2s">${L.togetherTitle}</div>
+    <div class="spacer"></div>
+    <div class="tiles a" style="--d:.6s">${t.slice(0, 4).join('')}</div>
+  </div>`; } });
+
+{
+  const R = L.R, night = G ? Math.round(G.nightShare * G.commits) : 0, wknd = G ? Math.round(G.weekendShare * G.commits) : 0;
+  const typeN = n => (G?.types.find(t => t.name === n) || {}).n || 0;
+  const cand = [
+    [K?.sameDay, R.sameDay], [K?.urgentBugs, R.urgentBugs], [night, R.night], [D.prs, R.prs], [wknd, R.weekend],
+    [C?.subagents, R.subagents], [typeN('revert'), R.reverts], [G?.longestStreak, R.streak], [K?.subs, R.subs],
+    [typeN('docs'), R.docs], [G?.filesTouched, R.files],
+  ].filter(([v]) => v > 0).slice(0, 6);
+  const tc = [['#161412','#C8F43A'],['#FFF6EA','#161412'],['#E2653A','#161412'],['#FF7AB8','#161412'],['#161412','#FFF6EA'],['#55C6F5','#161412']];
+  if (cand.length >= 4) add({ id: 'receipts', theme: 'violet', dur: 10000, energy: 3, html: () => `
+    <div class="content">
+      <div class="kicker a" style="--d:.1s">${L.receiptsKicker}</div>
+      <div class="h2 a mt1" style="--d:.2s">${L.receiptsTitle}</div>
+      <div class="tiles mt2" style="flex:1;grid-auto-rows:1fr">${cand.map(([v, [l, q]], i) => `<div class="tile pop" style="--d:${.5 + i * .22}s;background:${tc[i][0]};color:${tc[i][1]};min-height:0"><b data-count="${v}" style="font-size:${v > 99999 ? 7.4 : 9.5}cqw">0</b><span>${esc(l)}</span><em>${esc(q)}</em></div>`).join('')}</div>
+    </div>` });
+}
+
+add({ id: 'persona-tease', theme: 'night', dur: 4200, energy: 2, riser: true, html: () => `
+  ${shapes([{k:'flower',x:-20,y:56,w:80,c:'#6C4BFF',t:10,o:.7},{k:'flower',x:46,y:-10,w:70,c:'#FF7AB8',t:12,o:.6}])}
+  <div class="content" style="justify-content:center">
+    <div class="h2 a" style="--d:.1s">${L.pTease1}</div>
+    <div class="h1 a mt2" style="--d:1.1s">${L.pTease2}</div>
+  </div>` });
+
+const PERS = L.PERSONA[D.persona.key], RUNNER = L.PERSONA[D.persona.runnerUp];
+const PCOL = { integrator: ['#6C4BFF','#55C6F5'], cleaner: ['#0F3B2D','#C8F43A'], builder: ['#E2653A','#FFC53D'],
+  nightOwl: ['#1A1240','#6C4BFF'], weekender: ['#FF7AB8','#FFC53D'], slicer: ['#6C4BFF','#C8F43A'], shipper: ['#00A88F','#C8F43A'] }[D.persona.key] || ['#6C4BFF','#FF7AB8'];
+const TRAITS = [
+  K ? ['bug', K.bugs / K.total * 2.5] : G ? ['bug', ((G.types.find(t => t.name === 'fix') || {}).n || 0) / G.commits * 1.6] : null,
+  K && K.features ? ['feat', K.features / K.total * 2.5] : G ? ['feat', ((G.types.find(t => t.name === 'feat') || {}).n || 0) / G.commits * 1.6] : null,
+  K && K.subs ? ['slice', K.subs / K.total] : null,
+  K && K.maintenance ? ['maint', K.maintenance / K.total * 3] : null,
+  G ? ['night', G.nightShare * 3] : null,
+  C ? ['deleg', Math.min(1, C.subagents / Math.max(1, C.prompts) * 4)] : null,
+].filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 4);
+add({ id: 'persona', theme: 'ink', dur: 11000, energy: 4, impact: true, bg: PCOL[0], html: () => `
+  <div class="aura"><i style="width:90cqw;height:90cqw;left:-20cqw;top:-10cqw;background:${PCOL[0]}"></i><i style="width:80cqw;height:80cqw;right:-25cqw;top:40cqh;background:${PCOL[1]};animation-delay:-3s"></i><i style="width:60cqw;height:60cqw;left:10cqw;bottom:-20cqw;background:#161412;opacity:.6;animation-delay:-6s"></i></div>
+  <div class="content" style="color:#fff;text-shadow:0 .4cqw 2cqw rgba(0,0,0,.25)">
+    <div class="kicker a" style="--d:.1s">${L.personaKicker}</div>
+    <div class="h1 pop mt1" style="--d:.3s;font-size:15cqw">${esc(PERS[0])}</div>
+    <div class="h3 a mt2" style="--d:.8s">${esc(PERS[1])}</div>
+    <div class="code mt3">${D.persona.code.split('').map((c, i) => `<div class="pop" style="--d:${1.2 + i * .15}s"><b>${c}</b><small>${L.LEGEND[i][c] || ''}</small></div>`).join('')}</div>
+    <div class="body a mt3" style="--d:1.9s;font-weight:500;font-size:4.1cqw">${esc(PERS[2])}${C && C.persona ? L.claudeSaw(C.persona) : ''}</div>
+    <div class="spacer"></div>
+    <div class="traits">${TRAITS.map(([k, v], i) => { const p = Math.round(Math.max(.04, Math.min(1, v)) * 100); return `<div class="trait a" style="--d:${2.1 + i * .15}s"><span>${esc(L.TRAITS[k])}</span><span class="tm"><i style="width:${p}%"></i></span><span>${p}%</span></div>`; }).join('')}</div>
+    <div class="small a mt2" style="--d:2.8s;opacity:.9">${esc(L.runnerUp(RUNNER[0]))}</div>
+  </div>` });
+
+add({ id: 'outro', theme: 'orange', dur: 6500, html: () => `
+  ${shapes([{k:'flower',x:-16,y:-6,w:52,c:'#161412',t:18},{k:'circle',x:64,y:74,w:48,c:'#FFC53D',t:14}])}
+  <div class="content" style="justify-content:center">
+    <div class="h1 a" style="--d:.2s">${L.outroTitle}</div>
+    <div class="h3 a mt3" style="--d:.9s">${L.outroSub([K && L.oTasks(K.total), G && L.oCommits(G.commits), C && L.oHours(C.hours)].filter(Boolean))}</div>
+    <div class="h2 a mt3" style="--d:1.6s">${L.outroEnd}</div>
+  </div>` });
+
+add({ id: 'card', theme: 'ink', dur: 0, energy: 1, card: true, html: () => `
+  <div class="content">
+    <div class="kicker a" style="--d:.1s;text-align:center">${L.cardKicker}</div>
+    <img class="cardimg mt1 pop" style="--d:.2s" id="cardImg" alt="">
+    <div class="swatches" id="swatches"></div>
+    <div class="actions"><button id="btnSave">${L.save}</button><button class="ghost" id="btnShare">${L.share}</button><button class="ghost" id="btnReplay">${L.replay}</button></div>
+    <div class="foot" style="text-align:center;margin-top:2.4cqw">${L.cardFoot}</div>
+  </div>` });
+
+/* ============================== player ============================== */
+const stage = $('#stage'), slidesEl = $('#slides'), barsEl = $('#bars');
+S.forEach(s => {
+  const el = document.createElement('section'); el.className = 'slide'; el.innerHTML = s.html();
+  const p = P[s.theme]; el.style.background = p.bg; el.style.color = p.fg;
+  slidesEl.appendChild(el); s.el = el;
+  const b = document.createElement('div'); b.className = 'bar'; b.innerHTML = '<i></i>'; barsEl.appendChild(b); s.bar = b.firstChild;
+});
+let cur = -1, t0 = 0, paused = false, pausedAt = 0, started = false, answered = false;
+function countUp(el) { const end = +el.dataset.count, t = performance.now() + 300; const f = n => { const p = Math.max(0, Math.min(1, (n - t) / 1500)); el.textContent = fmt(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function show(i) {
+  if (i < 0 || i >= S.length) return;
+  if (i > 0 && !started) { started = true; if (!MUTED_START) Music.start(); updateSound(); }
+  if (S[cur]) S[cur].el.classList.remove('active');
+  cur = i; const s = S[cur], p = P[s.theme];
+  void s.el.offsetWidth; s.el.classList.add('active'); t0 = performance.now();
+  S.forEach((x, k) => x.bar.style.width = k < cur ? '100%' : '0');
+  stage.style.color = p.fg; stage.style.setProperty('--bgc', p.bg);
+  $('#backdrop').style.background = `radial-gradient(circle at 30% 30%, ${s.bg || p.bg}, transparent 60%), radial-gradient(circle at 70% 80%, ${p.ac}, transparent 55%)`;
+  s.el.querySelectorAll('[data-count]').forEach(countUp);
+  Music.setEnergy(s.energy);
+  if (s.impact) Music.impact();
+  if (s.riser) Music.riser(s.dur / 1000 - .2);
+  document.querySelector('.chrome').style.visibility = barsEl.style.visibility = cur === 0 ? 'hidden' : 'visible';
+  if (s.card) Card.mount(s.el);
+}
+const next = () => show(cur + 1), prev = () => show(cur - 1);
+function tick(n) {
+  const s = S[cur];
+  if (s && !paused && s.dur > 0 && !(s.quiz && !answered)) {
+    const p = Math.min(1, (n - t0) / s.dur); s.bar.style.width = (p * 100) + '%';
+    if (p >= 1) next();
+  }
+  requestAnimationFrame(tick);
+}
+function setPause(v) { if (v === paused) return; paused = v; stage.classList.toggle('paused', v); updatePause(); if (v) { pausedAt = performance.now(); Music.suspend(); } else { t0 += performance.now() - pausedAt; Music.resume(); } }
+let holdTimer, held = false;
+['tzPrev','tzNext'].forEach(id => {
+  const el = $('#' + id);
+  el.addEventListener('pointerdown', () => { held = false; holdTimer = setTimeout(() => { held = true; setPause(true); }, 220); });
+  el.addEventListener('pointerup', e => {
+    clearTimeout(holdTimer);
+    if (held) { setPause(false); return; }
+    // The tap zones sit above the slide, so forward taps to any button underneath.
+    const btn = document.elementsFromPoint(e.clientX, e.clientY).map(n => n.closest('button')).find(b => b && S[cur].el.contains(b));
+    if (btn) { btn.click(); return; }
+    id === 'tzNext' ? next() : prev();
+  });
+  el.addEventListener('pointerleave', () => { clearTimeout(holdTimer); if (held) setPause(false); });
+});
+$('#navPrev').onclick = prev; $('#navNext').onclick = next;
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') prev();
+  if (e.key === 'p' || e.key === 'k') setPause(!paused);
+  if (e.key === 'm') { Music.toggle(); updateSound(); }
+});
+function updateSound() { $('#btnSound').innerHTML = Music.muted || !started ? '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9zm12 3a4 4 0 0 0-2-3.5v7A4 4 0 0 0 16 12zm-2-8v2a7 7 0 0 1 0 12v2a9 9 0 0 0 0-16z"/></svg>'; }
+function updatePause() { $('#btnPause').innerHTML = paused ? '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>'; }
+$('#btnPause').onclick = e => { e.stopPropagation(); setPause(!paused); };
+updatePause();
+$('#btnSound').onclick = e => { e.stopPropagation(); if (!started) { started = true; } Music.toggle(); updateSound(); };
+$('#startBtn').onclick = e => { e.stopPropagation(); next(); };
+$('#logo').textContent = `Dev Wrapped · ${YEAR}`; $('#pausedTxt').textContent = L.paused;
+$('#btnPause').setAttribute('aria-label', L.pause); $('#btnSound').setAttribute('aria-label', L.sound);
+(S.find(s => s.quiz)?.el.querySelectorAll('.opt') || []).forEach(b => b.onclick = e => {
+  e.stopPropagation(); if (answered) return; answered = true;
+  const right = +b.dataset.v === QUIZ.answer;
+  b.closest('.opts').querySelectorAll('.opt').forEach(x => x.classList.add(+x.dataset.v === QUIZ.answer ? 'right' : 'wrong'));
+  $('#quizMsg').textContent = right ? L.quizRight : L.quizWrong;
+  Music.sparkle(); setTimeout(next, 1800);
+});
+
+/* ============================== share card ============================== */
+const Card = (() => {
+  const THEMES = [
+    { name: 'orange', bg: '#E2653A', fg: '#161412', panel: '#161412', pfg: '#FFF6EA', ac: '#FFF6EA' },
+    { name: 'violet', bg: '#6C4BFF', fg: '#FFF8EE', panel: '#C8F43A', pfg: '#161412', ac: '#C8F43A' },
+    { name: 'ink',    bg: '#161412', fg: '#F3EEE3', panel: '#E2653A', pfg: '#161412', ac: '#FFC53D' },
+    { name: 'pink',   bg: '#FF7AB8', fg: '#161412', panel: '#161412', pfg: '#FF7AB8', ac: '#161412' },
+  ];
+  let theme = 0, blob = null, mounted = false;
+  async function draw() {
+    const th = THEMES[theme]; const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
+    try { await document.fonts.load('800 100px "Bricolage Grotesque"'); await document.fonts.load('700 30px "JetBrains Mono"'); } catch {}
+    const F = (w, sz, fam = 'Bricolage Grotesque') => `${w} ${sz}px "${fam}", Arial, sans-serif`;
+    const M = (w, sz) => F(w, sz, 'JetBrains Mono');
+    const fit = (txt, w, max, min, weight = 800) => { let z = max; x.font = F(weight, z); while (z > min && x.measureText(txt).width > w) { z -= 2; x.font = F(weight, z); } return z; };
+    const ell = (txt, w) => { txt = String(txt); if (x.measureText(txt).width <= w) return txt; while (txt.length > 1 && x.measureText(txt + '…').width > w) txt = txt.slice(0, -1); return txt + '…'; };
+    const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+    x.fillStyle = th.bg; x.fillRect(0, 0, 1080, 1920);
+    x.fillStyle = th.panel; x.globalAlpha = .9; x.beginPath(); x.arc(980, 170, 230, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
+    x.fillStyle = th.ac; x.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = 70 + 16 * Math.sin(a * 6); x.lineTo(980 + r * Math.cos(a), 170 + r * Math.sin(a)); } x.fill();
+    x.fillStyle = th.fg; x.font = M(700, 30); x.fillText(`DEV WRAPPED ${YEAR}`, 80, 120);
+    { const t1 = L.cardYear(D.name), z = fit(t1, 650, 96, 56); x.font = F(800, z); x.fillText(ell(t1, 650), 80, 230); x.font = F(800, Math.max(z, 80)); x.fillText(L.cardYear2, 80, 322); }
+    x.fillStyle = th.panel; rr(70, 380, 940, 330, 44); x.fill();
+    x.fillStyle = th.pfg; x.font = M(700, 26); x.fillText(L.cardPersona, 120, 450);
+    const ps = fit(PERS[0], 840, 120, 60); x.font = F(800, ps); x.fillText(PERS[0], 120, 450 + ps + 10);
+    { const lg = D.persona.code.split('').map((c, i) => `${c} ${L.LEGEND[i][c] || ''}`).join('  ·  '); let fs = 34; x.font = M(700, fs); while (fs > 18 && x.measureText(lg).width > 840) { fs -= 1; x.font = M(700, fs); } x.fillText(lg, 120, 668); }
+    const colY = 790;
+    const col = (title, items, cx) => { if (!items.length) return; x.fillStyle = th.fg; x.font = M(700, 26); x.fillText(title, cx, colY);
+      items.slice(0, 3).forEach((it, i) => { x.font = F(800, 46); x.fillText(`${i + 1}`, cx, colY + 80 + i * 74); x.font = F(700, 44); x.fillText(ell(it, 400), cx + 46, colY + 80 + i * 74); }); };
+    const types = G ? G.types.filter(t => t.name !== 'other').map(t => L.TYPES[t.name] || t.name) : [];
+    const langs = G ? G.langs.map(l => l.name) : [];
+    const labels = K ? K.labels.map(l => l.name) : [];
+    const left = langs.length ? [L.colLangs, langs] : types.length ? [L.colTypes, types] : [L.colLabels, labels];
+    const right = labels.length && left[1] !== labels ? [L.colLabels, labels] : types.length && left[1] !== types ? [L.colTypes, types] : [L.colBoards, K ? K.teams.map(t => t.name) : []];
+    col(left[0], left[1], 80); col(right[0], right[1], 560);
+    const stats = [];
+    if (K) stats.push([fmt(K.total), L.sTasks]);
+    if (G) stats.push([fmt(G.commits), L.sCommits]);
+    if (C) stats.push([fmt(C.hours), L.sHours]);
+    if (K && K.bugs) stats.push([fmt(K.bugs), L.sBugs]);
+    if (D.prs) stats.push([fmt(D.prs), L.sPrs]);
+    if (G) stats.push([short(G.added + G.removed), L.sLines], [fmt(G.activeDays), L.sDays]);
+    stats.slice(0, 4).forEach(([v, l], i) => { const sx = 80 + (i % 2) * 480, sy = 1140 + Math.floor(i / 2) * 230;
+      x.fillStyle = th.fg; x.globalAlpha = .12; rr(sx - 10, sy - 10, 450, 200, 30); x.fill(); x.globalAlpha = 1;
+      const vs = fit(v, 400, 92, 44); x.font = F(800, vs); x.fillText(v, sx + 24, sy + 100); x.font = M(700, 26); x.fillText(l.toUpperCase(), sx + 24, sy + 160); });
+    const busy = G ? G.months : K ? K.months : null;
+    if (busy) { x.fillStyle = th.fg; x.font = M(700, 26); x.fillText(L.busiest, 80, 1655); x.font = F(800, 52); x.fillText(cap(L.months[busy.indexOf(Math.max(...busy))]), 80, 1718); }
+    x.globalAlpha = .25; x.fillRect(80, 1770, 920, 3); x.globalAlpha = 1;
+    x.font = M(700, 24); x.fillText(L.cardBrand, 80, 1846);
+    x.textAlign = 'right'; x.fillText('/dev-wrapped', 1000, 1846); x.textAlign = 'left';
+    return c;
+  }
+  async function render(el) {
+    const c = await draw();
+    blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    el.querySelector('#cardImg').src = c.toDataURL('image/png');
+  }
+  const save = () => { if (!blob) return; const a = document.createElement('a'); a.href = el0.querySelector('#cardImg').src; a.download = L.file; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000); };
+  let el0 = null;
+  return {
+    mount(el) {
+      el0 = el;
+      if (!mounted) {
+        mounted = true;
+        const sw = el.querySelector('#swatches');
+        sw.innerHTML = THEMES.map((t, i) => `<button style="background:${t.bg}" class="${i === theme ? 'on' : ''}" data-i="${i}" aria-label="${t.name}"></button>`).join('');
+        sw.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); theme = +b.dataset.i; sw.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); render(el); Music.tap(); });
+        el.querySelector('#btnSave').onclick = e => { e.stopPropagation(); save(); };
+        el.querySelector('#btnShare').onclick = async e => { e.stopPropagation(); if (!blob) return; const file = new File([blob], L.file, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: L.shareText, text: L.shareText }); return; } catch {} }
+          save(); };
+        el.querySelector('#btnReplay').onclick = e => { e.stopPropagation(); answered = false; show(1); };
+      }
+      render(el);
+    },
+  };
+})();
+
+updateSound(); show(0); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
