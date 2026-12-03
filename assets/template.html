@@ -861,9 +861,9 @@ $('#btnPause').setAttribute('aria-label', L.pause); $('#btnSound').setAttribute(
 const Card = (() => {
   const THEMES = [
     { name: 'neon',  bg: '#0B0B12', fg: '#F5F7FF', ac: '#C6FF00', heat: [198, 255, 0], sub: 'rgba(245,247,255,.6)', rule: 'rgba(245,247,255,.14)', glow: [[120, 260, 520, '255,43,214'], [980, 1500, 600, '0,229,255'], [900, 300, 380, '140,158,255']] },
-    { name: 'paper', bg: '#F4F1EA', fg: '#0E1A2B', ac: '#3D5AFE', heat: [61, 90, 254], sub: 'rgba(14,26,43,.6)', rule: 'rgba(14,26,43,.15)' },
-    { name: 'green', bg: '#2BD67B', fg: '#0E1A2B', ac: '#0E1A2B', heat: [14, 26, 43], sub: 'rgba(14,26,43,.65)', rule: 'rgba(14,26,43,.2)' },
-    { name: 'blue',  bg: '#3D5AFE', fg: '#FFFFFF', ac: '#FFD23F', heat: [255, 210, 63], sub: 'rgba(255,255,255,.7)', rule: 'rgba(255,255,255,.22)' },
+    { name: 'magenta', bg: '#0B0B12', fg: '#F5F7FF', ac: '#FF2BD6', heat: [255, 43, 214], sub: 'rgba(245,247,255,.6)', rule: 'rgba(245,247,255,.14)', glow: [[960, 220, 520, '0,229,255'], [100, 1560, 620, '140,158,255'], [200, 420, 360, '255,107,94']] },
+    { name: 'cyan',    bg: '#0A0F1F', fg: '#F5F7FF', ac: '#00E5FF', heat: [0, 229, 255], sub: 'rgba(245,247,255,.6)', rule: 'rgba(245,247,255,.14)', glow: [[140, 220, 540, '198,255,0'], [1000, 1480, 620, '255,43,214'], [960, 520, 340, '140,158,255']] },
+    { name: 'sunset',  bg: '#120A12', fg: '#F5F7FF', ac: '#FFD23F', heat: [255, 210, 63], sub: 'rgba(245,247,255,.6)', rule: 'rgba(245,247,255,.14)', glow: [[980, 260, 560, '255,107,94'], [80, 1500, 640, '140,158,255'], [160, 300, 360, '255,43,214']] },
   ];
   let theme = 0, blob = null, mounted = false, el0 = null;
   async function draw() {
@@ -933,7 +933,7 @@ const Card = (() => {
       if (!mounted) {
         mounted = true;
         const sw = el.querySelector('#swatches');
-        sw.innerHTML = THEMES.map((t, i) => `<button style="background:${t.bg}" class="${i === theme ? 'on' : ''}" data-i="${i}" aria-label="${t.name}"></button>`).join('');
+        sw.innerHTML = THEMES.map((t, i) => `<button style="background:radial-gradient(circle at 35% 35%, ${t.ac} 0 38%, ${t.bg} 70%)" class="${i === theme ? 'on' : ''}" data-i="${i}" aria-label="${t.name}"></button>`).join('');
         sw.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); theme = +b.dataset.i; sw.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); render(el); Music.tap(); });
         el.querySelector('#btnSave').onclick = e => { e.stopPropagation(); save(); };
         el.querySelector('#btnShare').onclick = async e => { e.stopPropagation(); if (!blob) return; const file = new File([blob], L.file, { type: 'image/png' });

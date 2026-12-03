@@ -21,11 +21,11 @@ Along the way it also covers the bugs you fixed, your top labels, your diff stat
 
 There are seven personalities (The Integrator, The Legacy Cleaner, The Builder, The Night Owl, The Weekend Warrior, The Slicer, The Shipper), each with a four-letter code, trait meters and a runner-up. There's deliberately no "bug hunter": bug counts mostly reflect who was on duty, not the person.
 
-At the end you get your **release notes**: a 1080x1920 card with a contribution heatmap of the whole year and a changelog of what you shipped, fixed, committed and paired on. Four colors. It leaves out task titles and repo names, so it's safe to post.
+At the end you get your **release notes**: a 1080x1920 card with a contribution heatmap of the whole year and a changelog of what you shipped, fixed, committed and paired on. Four neon colors: lime, magenta, cyan and sunset. It leaves out task titles and repo names, so it's safe to post.
 
 | | | | |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/card-1.jpg" width="180" alt="Release notes card, neon"> | <img src="docs/card-2.jpg" width="180" alt="Release notes card, paper"> | <img src="docs/card-3.jpg" width="180" alt="Release notes card, green"> | <img src="docs/card-4.jpg" width="180" alt="Release notes card, blue"> |
+| <img src="docs/card-1.jpg" width="180" alt="Release notes card, lime"> | <img src="docs/card-2.jpg" width="180" alt="Release notes card, magenta"> | <img src="docs/card-3.jpg" width="180" alt="Release notes card, cyan"> | <img src="docs/card-4.jpg" width="180" alt="Release notes card, sunset"> |
 
 ## Install
 
