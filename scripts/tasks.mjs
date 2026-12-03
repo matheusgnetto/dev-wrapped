@@ -47,10 +47,15 @@ function priority(raw) {
  * @returns {object|null} Normalized task.
  */
 export function normalize(raw, source = 'tasks') {
-  const status = String(pick(raw, ['statusType', 'statusCategory', 'fields.status.statusCategory.key', 'status.type', 'stateReason', 'state', 'status.status', 'status']) ?? '').toLowerCase();
+  // GitHub's issue search mixes in pull requests; those are counted separately (--github or --prs).
+  if (raw.pull_request || raw.pullRequest) return null;
+  const status = String(pick(raw, ['statusType', 'statusCategory', 'fields.status.statusCategory.key', 'status.type', 'stateReason', 'state_reason', 'state', 'status.status', 'status']) ?? '').toLowerCase();
   if (/cancel|duplicate|not_planned|wont|won't|rejected/.test(status)) return null;
   const completedAt = toISO(pick(raw, ['completedAt', 'completed_at', 'closedAt', 'closed_at', 'resolutiondate', 'fields.resolutiondate', 'resolved', 'mergedAt', 'doneAt', 'date_done', 'date_closed']));
   if (!completedAt) return null;
+  // GitHub REST (and its MCP) gives the repo as a URL; issue numbers only make sense per repo.
+  const repo = raw.repository_url ? String(raw.repository_url).replace(/^.*\/repos\//, '') : nameOf(raw.repository);
+  const number = raw.number != null && repo && !String(raw.number).includes('#') ? `${repo}#${raw.number}` : null;
   const labels = (pick(raw, ['labels', 'fields.labels', 'tags']) || []).map(nameOf).filter(Boolean);
   const type = nameOf(pick(raw, ['fields.issuetype.name', 'issuetype.name', 'issueType', 'type', 'resource_subtype'])) || '';
   const title = String(pick(raw, ['title', 'summary', 'fields.summary', 'name']) || '');
@@ -61,13 +66,13 @@ export function normalize(raw, source = 'tasks') {
     : /debt|chore|refactor|maintenance|cleanup|upgrade/.test(hay) ? 'maintenance'
     : /feature|story|enhancement|feat/.test(hay) ? 'feature' : 'other';
   return {
-    id: String(pick(raw, ['identifier', 'key', 'number', 'id', 'gid']) ?? ''),
+    id: number || String(pick(raw, ['identifier', 'key', 'number', 'id', 'gid']) ?? ''),
     title, source, kind, labels, type, isSub,
     parentId: isSub && typeof parent !== 'object' ? String(parent) : nameOf(parent) || null,
     createdAt: toISO(pick(raw, ['createdAt', 'created_at', 'created', 'fields.created', 'date_created'])),
     startedAt: toISO(pick(raw, ['startedAt', 'started_at', 'date_started'])),
     completedAt,
-    team: nameOf(pick(raw, ['team', 'fields.project', 'project', 'repository', 'list', 'projects.0'])) || null,
+    team: nameOf(pick(raw, ['team', 'fields.project', 'project', 'list', 'projects.0'])) || repo || null,
     priority: priority(raw),
   };
 }
@@ -95,7 +100,7 @@ function guessSource(doc) {
   const s = JSON.stringify(doc).slice(0, 4000);
   if (/"fields"\s*:\s*{/.test(s)) return 'Jira';
   if (/"statusType"|"identifier"|"cycleId"/.test(s)) return 'Linear';
-  if (/"nameWithOwner"|"repository"/.test(s)) return 'GitHub';
+  if (/"nameWithOwner"|"repository"|"repository_url"/.test(s)) return 'GitHub';
   if (/"date_done"|"date_closed"/.test(s)) return 'ClickUp';
   if (/"resource_subtype"|"gid"/.test(s)) return 'Asana';
   return 'tasks';

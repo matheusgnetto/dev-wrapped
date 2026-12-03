@@ -26,7 +26,7 @@ Each source is optional. Slides without data are skipped.
 
    - **Linear** (`list_issues`): `assignee: "me"`, `completedAt: "<YEAR>-01-01"`, `includeArchived: true`, `limit: 250`, `orderBy: "createdAt"`, `fields: ["title","createdAt","startedAt","completedAt","labels","team","project","priority","parentId","statusType"]`. Repeat with `cursor` while `hasNextPage` is true.
    - **Jira / Atlassian** (JQL search): `assignee = currentUser() AND statusCategory = Done AND resolved >= "<YEAR>-01-01" AND resolved < "<YEAR+1>-01-01"`, fields `summary, issuetype, labels, priority, parent, project, created, resolutiondate, status`. Page through all results.
-   - **GitHub Issues**: don't fetch by hand, add `--github`. It also counts the user's merged pull requests.
+   - **GitHub Issues**: if a GitHub connector (MCP) is connected, use its issue search with `is:issue assignee:@me is:closed closed:<YEAR>-01-01..<YEAR>-12-31`, 100 per page, every page, and save each raw page. Then run one more search, `is:pr author:@me is:merged merged:<YEAR>-01-01..<YEAR>-12-31`, read only its `total_count`, and pass it as `--prs <n>`. If no GitHub connector is there, or it fails, add `--github` instead: it does both through the `gh` CLI.
    - **ClickUp, Asana, anything else**: fetch the closed tasks assigned to the user and save the raw JSON. If the shape isn't recognized, write a file in the format in `references/tasks-format.md`.
 
    If the tracker shows nothing before some month while git has commits earlier, that's normal: the user probably started using the tracker mid-year. The page says so. Don't go hunting in other trackers unless the user asks.
@@ -40,6 +40,7 @@ Each source is optional. Slides without data are skipped.
    - Repositories are found from the folders Claude Code ran in, their sibling folders, and the current folder. Add more roots with `--repos ~/work,~/oss`. Worktrees of the same repo count once.
    - Commits are matched against `git config user.email` and `user.name`. If the user commits with another identity, add `--author other@email.com` (repeatable).
    - A big Claude history takes a minute or two. Run it in the background if your harness allows, and tell them it's scanning.
+   - `--prs <n>` sets the merged pull request count when you got it from a connector.
    - `--no-claude` and `--no-git` skip a source. `--chat <claude.ai export>` adds Claude app chats to the Claude part. `--out <dir>` changes the output folder (default `~/dev-wrapped/`). `--no-open` skips the browser.
 
 5. **Tease it.** Read `dev-wrapped-<year>.json` next to the page and give a short teaser without spoiling the reveals: tasks closed, commits, hours with Claude, and that a dev personality waits at the end. Give the page path (on WSL also the `\\wsl.localhost\...` path from `wslpath -w`) and tell them to turn the sound on. Controls: tap right/left, the pause button or `p`, `m` for mute.

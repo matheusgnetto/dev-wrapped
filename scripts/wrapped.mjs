@@ -3,7 +3,7 @@
 // Everything is computed on this computer.
 //
 //   node wrapped.mjs [--year 2026] [--lang en|pt] [--name Alex]
-//                    [--tasks file.json[,more.json]] [--github] [--repos ~/code,~/work] [--author me@x.com]
+//                    [--tasks file.json[,more.json]] [--github] [--prs 120] [--repos ~/code,~/work] [--author me@x.com]
 //                    [--chat <claude.ai export>] [--no-claude] [--no-git] [--out <dir>] [--no-open]
 //
 import fs from 'node:fs';
@@ -69,11 +69,12 @@ if (!argv.includes('--no-git')) {
 // ---------- tasks ----------
 log('3/3  tasks');
 const taskFiles = args('tasks').map(home);
-let prs = null;
+// --prs N: merged PR count fetched elsewhere (e.g. the GitHub MCP search total_count).
+let prs = arg('prs', null) && arg('prs') !== true ? Number(arg('prs')) || null : null;
 if (argv.includes('--github')) {
   const g = fetchGitHub(YEAR, OUT);
   if (g.issues) taskFiles.push(g.issues);
-  prs = g.prs;
+  prs = prs ?? g.prs;
   log(`     GitHub: ${g.issues ? 'issues fetched' : 'no closed issues'}, merged PRs: ${prs ?? 'n/a'}`);
 }
 const taskList = loadTasks(taskFiles, YEAR);

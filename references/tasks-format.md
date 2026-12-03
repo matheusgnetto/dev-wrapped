@@ -22,8 +22,10 @@ For each field, the first path that has a value wins. Dates can be ISO strings o
 | parent (makes it a sub-task) | `parentId`, `parent.identifier`, `parent.key`, `fields.parent.key`, `parent.id`, `parent.gid`, `parent`; also Jira `fields.issuetype.subtask` or a type named "sub-task" |
 | labels | `labels`, `fields.labels`, `tags` (strings or objects with `name`) |
 | type | `fields.issuetype.name`, `issuetype.name`, `issueType`, `type`, `resource_subtype` |
-| board / team | `team`, `fields.project`, `project`, `repository`, `list`, `projects.0` |
+| board / team | `team`, `fields.project`, `project`, `list`, `projects.0`, then the repo from `repository_url` or `repository` |
 | priority | `priority.value` (Linear 0–4), `priority.priority`, `priority.name`, `fields.priority.name`, `priority`, `priorityLabel` |
+
+GitHub records get `owner/repo#number` as id, so equal issue numbers from different repos don't collide, and pull requests mixed into an issue search are skipped.
 
 Records are dropped when they have no completion date, when their status says canceled, duplicate, won't do, rejected or not planned, or when they were completed in a different year. The same id from the same source counts once, so overlapping pages are fine.
 

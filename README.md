@@ -29,7 +29,7 @@ At the end you get your **release notes**: a 1080x1920 card with a contribution 
 
 ## Install
 
-You need [Claude Code](https://claude.com/claude-code) and Node 18 or newer (`node --version`; get it at [nodejs.org](https://nodejs.org)). `git` is assumed. The [GitHub CLI](https://cli.github.com) (`gh`) is optional, for GitHub Issues and merged PRs.
+You need [Claude Code](https://claude.com/claude-code) and Node 18 or newer (`node --version`; get it at [nodejs.org](https://nodejs.org)). `git` is assumed. For GitHub Issues and merged PRs, either connect GitHub in Claude Code or install the [GitHub CLI](https://cli.github.com) (`gh`).
 
 **Easiest:** open Claude Code and paste this:
 
@@ -59,7 +59,7 @@ Dev Wrapped reads your tasks through the tracker connector you already use in Cl
 |---|---|
 | Linear | Connect Linear in Claude Code. Claude fetches your closed issues, every page. |
 | Jira / Atlassian | Connect Atlassian in Claude Code. Claude runs a JQL search for your resolved issues. |
-| GitHub Issues | Log in with `gh auth login`. The skill fetches them itself and also counts your merged PRs. |
+| GitHub Issues | Connect GitHub in Claude Code, or log in with `gh auth login`. Either way it fetches your closed issues and counts your merged PRs. |
 | ClickUp, Asana, others | Connect the tracker. Claude saves the raw export; unknown shapes can be written in [the documented format](references/tasks-format.md). |
 
 No tracker? It still works with just Claude Code and git.
@@ -88,6 +88,7 @@ node ~/.claude/skills/dev-wrapped/scripts/wrapped.mjs --lang en --tasks linear-p
 | `--year 2025` | Wrap an earlier year |
 | `--tasks a.json,b.json` | Raw tracker exports ([format](references/tasks-format.md)) |
 | `--github` | Fetch your closed GitHub issues and count merged PRs with `gh` |
+| `--prs 120` | Merged PR count, when you got it some other way (e.g. a GitHub connector) |
 | `--repos ~/work,~/oss` | Extra folders to look for git repos in |
 | `--author me@old.com` | Extra git identity to count as you |
 | `--name Alex` | Name on the cover and card |
